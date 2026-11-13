@@ -1,15 +1,14 @@
-Where to write it: the "Git Types" section of the README, after the table and before the conversion rules, since that is where a reader looks for a type and finds none. A short paragraph in the GitRef doc comment can point at it. An ADR is more than this needs: the decision is an omission with a stated reason, not a design principle, and the README paragraph is where it will be read.
+The question for this task is whether go-dt should have a type for the short form of a remote-tracking branch, `origin/main`, or should instead say in the README that the full ref `refs/remotes/<remote>/<branch>` as a GitRef is how go-dt represents it. The reasoning below was worked out in a chat on 2026-11-13 and is a starting point, not a decision.
 
-What to say:
+The case against a type: the short form cannot be split into remote and branch by string rules alone. `a/b/c` is remote `a` with branch `b/c` or remote `a/b` with branch `c`, and only the repository's remote list decides. A type that cannot inspect its own parts earns little over a string, and a type that pretends to split it would be wrong. A program that needs the parts can ask git for `branch.<name>.remote` (a GitRemoteName) and `branch.<name>.merge` (a GitRef under `refs/heads/`, so ToBranchName gives the GitBranchName), and neither needs a split. The go-gitutil task that adopts the git types plans to replace its split of the short form with those lookups.
 
-- The short form `origin/main` has no type. Git's term for it is a remote-tracking branch; its full ref `refs/remotes/<remote>/<branch>` is a GitRef, and that is how go-dt represents it.
-- Why: the short form cannot be split into remote and branch by string rules alone. `a/b/c` is remote `a` with branch `b/c` or remote `a/b` with branch `c`, and only the repository's remote list decides. A type that cannot inspect its own parts earns little over a string, and a type that pretends to split it would be wrong.
-- What to do instead: a program that needs the parts asks git for `branch.<name>.remote` (a GitRemoteName) and `branch.<name>.merge` (a GitRef under `refs/heads/`, so ToBranchName gives the GitBranchName). Neither needs a split.
-- If a type is ever needed, the candidate names considered and their trade-offs, so the question is not re-derived:
-  - GitRemoteTrackingBranchName: git's glossary term; parallels GitBranchName, GitTagName and GitRemoteName, where the Name suffix marks the short form; ToRef would give `refs/remotes/<value>` and GitRef would gain ToRemoteTrackingBranchName. Preferred if one is added.
-  - GitRemoteBranchName: shorter, but reads as the branch as it exists on the remote (`main` on origin), a different thing.
-  - GitUpstreamBranch or GitUpstream: matches `@{upstream}` and `--set-upstream-to`, but upstream is a relationship, and `branch.<name>.remote` can be `.`, so the value is not always in the joined form.
-  - GitTrackingBranchName: older git documentation uses "tracking branch" for the local branch that does the tracking, so it points the wrong way.
-- Such a type could validate the string as a refname path with at least one `/` and offer ToRef, and nothing else.
+The case for a type: `origin/main` is a form git prints (`git branch -r`, `git rev-parse --abbrev-ref @{upstream}`) and that every git user meets, so a go-dt type gives it a name, a Parse function and validation (a refname path with at least one `/`), and a ToRef to `refs/remotes/<value>`. Even without a split it stops a remote-tracking name being passed where a GitBranchName is meant, which a plain string or a GitRevision does not.
 
-Nothing in this task adds a type or changes code behavior. It is documentation only, in the README and at most a doc comment.
+Candidate names, with the Name suffix marking the short form as it does for GitBranchName, GitTagName and GitRemoteName:
+
+- GitRemoteTrackingBranchName: git's glossary term. ToRef would give `refs/remotes/<value>` and GitRef would gain ToRemoteTrackingBranchName. Preferred if a type is added.
+- GitRemoteBranchName: shorter, but reads as the branch as it exists on the remote (`main` on origin), a different thing.
+- GitUpstreamBranch or GitUpstream: matches `@{upstream}` and `--set-upstream-to`, but upstream is a relationship, and `branch.<name>.remote` can be `.`, so the value is not always in the joined form.
+- GitTrackingBranchName: older git documentation uses "tracking branch" for the local branch that does the tracking, so it points the wrong way.
+
+Whichever way it goes, the README's "Git Types" section should state the outcome after the table and before the conversion rules: either the new type's row and conversions, or a paragraph saying the full GitRef is the representation and why.
