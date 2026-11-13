@@ -91,3 +91,14 @@ its type's sentinel, the fault's sentinel, and the input.
 
 Rewrite the README's Version section, add SemVer and VersionLabel, and
 update the doc comments. Release as v0.7.3: the change only adds API.
+
+## Comments explain the choices
+
+Each type's and parser's doc comment says why it was designed this way,
+not only what it accepts: why Version needs a leading number (so it can
+be compared) and checks its second and third parts (so no number is
+dropped silently), where the suffix order comes from (PEP 440) and why
+unknown `-` words sort where they do, why SemVer keeps a leading `v` (Go
+module tags), why SemVer.Compare ignores build metadata (section 11
+requires it) and how CompareFunc serves callers who need it, and why
+VersionLabel has no order of its own.
