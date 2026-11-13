@@ -100,3 +100,9 @@ statement = "Does not change appinfo or any other caller of dt.Version"
 id = "P19"
 kind = "exclusion"
 statement = "Does not tag or release go-dt; the plan's v0.7.3 is for the Release workflow Mike runs"
+
+[[item]]
+id = "P20"
+kind = "deliverable"
+statement = "Doc comments explain why each choice was made: why Version needs a leading number, why the second and third parts are checked, the suffix order and its PEP 440 source, why SemVer keeps a leading v, why SemVer.Compare ignores build metadata, and why VersionLabel has no order of its own"
+verify = "go doc on each type and its Parse function shows the reasons"
