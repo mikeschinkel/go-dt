@@ -104,3 +104,7 @@ Working on E-2567, I proposed having ASCIIToer.ToASCII return HostDomainName. Mi
 ### [2026-11-12] go-dt pre-v1 versioning: patch bump unless breaking
 While planning E-2598 I said go-dt's next release should be v0.8.0 because E-2567 added new API, citing Go's convention of a minor bump for new API. Mike corrected this: his standard for pre-v1.0 packages is a patch bump (v0.7.1 to v0.7.2) when nothing breaks, and a minor bump only for breaking changes. Otherwise almost every change becomes a minor bump and versions run to v0.161.0. Check for breaking changes (the exported API diff against the last tag) before proposing a version.
 - **Project**: go-dt
+
+### [2026-11-13] Restate what each lettered option means when asking Mike to pick one
+While settling E-2600 and its follow-ups, I asked 'file dt.Version with A or B?', where A and B had been defined several screens earlier. Mike answered B but meant A: he said the options had often scrolled out of view and he was going by memory. So, in any question that asks him to pick a lettered option, restate each option in a few words beside its letter, and when an answer contradicts what he wrote in the same message, confirm before acting on it.
+- **Project**: go-dt
