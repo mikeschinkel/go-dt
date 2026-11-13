@@ -28,3 +28,8 @@ statement = "Does not change what Parse* or Validate report; the rejected text s
 id = "P5"
 kind = "exclusion"
 statement = "Does not touch go-gitutil; adopting the methods there is the Repo reshaping task's work"
+
+[[item]]
+id = "P6"
+kind = "deliverable"
+statement = "gofmt -l reports nothing in go-dt; test/internet_domain_test.go had a one-line func literal gofmt rewrites"
