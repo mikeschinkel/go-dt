@@ -66,7 +66,9 @@ func TestParseInternetDomain(t *testing.T) {
 			name:  "unspecified kind is unlisted",
 			input: "example.com",
 			args: &dt.ParseInternetDomainArgs{PublicSuffixClassifier: dt.ClassifyPublicSuffixFunc(
-				func(dt.HostDomainName) (dt.HostDomainName, dt.PublicSuffixKind) { return "com", dt.UnspecifiedPublicSuffixKind },
+				func(dt.HostDomainName) (dt.HostDomainName, dt.PublicSuffixKind) {
+					return "com", dt.UnspecifiedPublicSuffixKind
+				},
 			)},
 			wantErr: true,
 			cause:   dt.ErrUnlistedPublicSuffix,
