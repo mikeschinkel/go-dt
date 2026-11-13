@@ -81,6 +81,11 @@ func (id GitObjectID) Validate() (err error) {
 	return err
 }
 
+// ErrKV returns id as error metadata under the key "git_object_id".
+func (id GitObjectID) ErrKV() ErrKV {
+	return kv{k: "git_object_id", v: id}
+}
+
 // ParseGitShortObjectID returns s as a GitShortObjectID, or an error wrapping
 // ErrInvalidGitShortObjectID and the sentinel of the rule s breaks. args may
 // be nil.
@@ -115,6 +120,11 @@ end:
 func (id GitShortObjectID) Validate() (err error) {
 	_, err = ParseGitShortObjectID(string(id), nil)
 	return err
+}
+
+// ErrKV returns id as error metadata under the key "git_short_object_id".
+func (id GitShortObjectID) ErrKV() ErrKV {
+	return kv{k: "git_short_object_id", v: id}
 }
 
 // checkGitHex returns the sentinel of the first hex rule s breaks, with

@@ -22,3 +22,8 @@ end:
 func (r GitRemoteName) Validate() error {
 	return validateGitRefName(string(r), gitRemotesPrefix, "/test", ErrInvalidGitRemoteName, false)
 }
+
+// ErrKV returns r as error metadata under the key "git_remote_name".
+func (r GitRemoteName) ErrKV() ErrKV {
+	return kv{k: "git_remote_name", v: r}
+}

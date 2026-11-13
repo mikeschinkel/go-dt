@@ -65,6 +65,11 @@ end:
 	return err
 }
 
+// ErrKV returns r as error metadata under the key "git_ref".
+func (r GitRef) ErrKV() ErrKV {
+	return kv{k: "git_ref", v: r}
+}
+
 // ToBranchName returns the branch name of a ref under refs/heads/, so
 // refs/heads/main returns main. It returns an error wrapping ErrInvalidGitRef
 // and ErrNotBranchRef when r is not under refs/heads/, or the

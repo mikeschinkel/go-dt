@@ -1,0 +1,53 @@
+# Verification suite for E-2614 — ErrKV methods on go-dt's git types.
+# DO NOT EDIT unless you ARE E-2614. See .endless/tasks/CLAUDE.md.
+#
+# TestGitTypesErrKV (test/ module) holds P1-P2: each type's key and that its
+# value is the receiver. The sh checks cover the exported surface, the doc
+# comments (P3) and that no existing line in the git files changed (P4).
+schema = 1
+task   = "E-2614"
+
+[[check]]
+name   = "git type tests in the test/ module, including TestGitTypesErrKV"
+runner = "gotest"
+dir    = "test"
+paths  = ["./..."]
+
+[[check]]
+name   = "root module tests still pass"
+runner = "gotest"
+paths  = ["./..."]
+
+[[check]]
+name   = "each of the seven git types exports ErrKV() ErrKV with a doc comment naming its key"
+sh     = "GOWORK=off go doc -all . | grep -A1 -E '^func \\([a-z]+ Git[A-Za-z]*\\) ErrKV'"
+equals = """
+func (b GitBranchName) ErrKV() ErrKV
+    ErrKV returns b as error metadata under the key "git_branch_name".
+--
+func (id GitObjectID) ErrKV() ErrKV
+    ErrKV returns id as error metadata under the key "git_object_id".
+--
+func (r GitRef) ErrKV() ErrKV
+    ErrKV returns r as error metadata under the key "git_ref".
+--
+func (r GitRemoteName) ErrKV() ErrKV
+    ErrKV returns r as error metadata under the key "git_remote_name".
+--
+func (r GitRevision) ErrKV() ErrKV
+    ErrKV returns r as error metadata under the key "git_revision".
+--
+func (id GitShortObjectID) ErrKV() ErrKV
+    ErrKV returns id as error metadata under the key "git_short_object_id".
+--
+func (t GitTagName) ErrKV() ErrKV
+    ErrKV returns t as error metadata under the key "git_tag_name"."""
+
+[[check]]
+name   = "the change only adds lines to the git type files, so Parse and Validate still report under input"
+sh     = "git diff \"$(git merge-base HEAD main)\" -- 'git_*.go' | grep -E '^-[^-]' || true"
+equals = ""
+
+[[check]]
+name = "the root module lints clean"
+sh   = "GOWORK=off go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0 run ./... --timeout=5m"

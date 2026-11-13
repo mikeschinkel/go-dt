@@ -28,6 +28,11 @@ func (t GitTagName) Validate() error {
 	return validateGitRefName(string(t), gitTagsPrefix, "", ErrInvalidGitTagName, true)
 }
 
+// ErrKV returns t as error metadata under the key "git_tag_name".
+func (t GitTagName) ErrKV() ErrKV {
+	return kv{k: "git_tag_name", v: t}
+}
+
 // ToRef returns t's full ref, refs/tags/<t>. It never fails.
 func (t GitTagName) ToRef() GitRef {
 	return GitRef(gitTagsPrefix + string(t))

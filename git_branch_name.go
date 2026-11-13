@@ -30,6 +30,11 @@ func (b GitBranchName) Validate() error {
 	return validateGitRefName(string(b), gitHeadsPrefix, "", ErrInvalidGitBranchName, true)
 }
 
+// ErrKV returns b as error metadata under the key "git_branch_name".
+func (b GitBranchName) ErrKV() ErrKV {
+	return kv{k: "git_branch_name", v: b}
+}
+
 // ToRef returns b's full ref, refs/heads/<b>. It never fails.
 func (b GitBranchName) ToRef() GitRef {
 	return GitRef(gitHeadsPrefix + string(b))

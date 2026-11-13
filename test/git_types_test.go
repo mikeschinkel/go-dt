@@ -352,3 +352,27 @@ func TestGitRevisionTypesUnion(t *testing.T) {
 		}
 	}
 }
+
+func TestGitTypesErrKV(t *testing.T) {
+	cases := []struct {
+		kv    dt.ErrKV
+		key   string
+		value any
+	}{
+		{dt.GitRef("refs/heads/main").ErrKV(), "git_ref", dt.GitRef("refs/heads/main")},
+		{dt.GitBranchName("main").ErrKV(), "git_branch_name", dt.GitBranchName("main")},
+		{dt.GitTagName("v1.0.0").ErrKV(), "git_tag_name", dt.GitTagName("v1.0.0")},
+		{dt.GitRemoteName("origin").ErrKV(), "git_remote_name", dt.GitRemoteName("origin")},
+		{dt.GitRevision("HEAD~1").ErrKV(), "git_revision", dt.GitRevision("HEAD~1")},
+		{dt.GitObjectID(sha1ID).ErrKV(), "git_object_id", dt.GitObjectID(sha1ID)},
+		{dt.GitShortObjectID("abcd").ErrKV(), "git_short_object_id", dt.GitShortObjectID("abcd")},
+	}
+	for _, c := range cases {
+		if c.kv.Key() != c.key {
+			t.Errorf("ErrKV key = %q; want %q", c.kv.Key(), c.key)
+		}
+		if c.kv.Value() != c.value {
+			t.Errorf("%s ErrKV value = %#v; want %#v", c.key, c.kv.Value(), c.value)
+		}
+	}
+}

@@ -66,6 +66,11 @@ end:
 	return err
 }
 
+// ErrKV returns r as error metadata under the key "git_revision".
+func (r GitRevision) ErrKV() ErrKV {
+	return kv{k: "git_revision", v: r}
+}
+
 // isControlByte reports whether r is an ASCII control character: below 0x20,
 // or DEL (0x7f).
 func isControlByte(r rune) bool {
