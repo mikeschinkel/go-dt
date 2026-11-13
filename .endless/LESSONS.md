@@ -112,3 +112,7 @@ While settling E-2600 and its follow-ups, I asked 'file dt.Version with A or B?'
 ### [2026-11-13] Give Parse functions a pointer Args parameter even when no options exist yet
 Planning E-2619 (ParseVersion, ParseSemVer), I proposed parsers taking only the string, since no options were needed. Mike wants a pointer to an Args struct as the last parameter anyway, so adding an option later never changes the signature. Nil means defaults.
 - **Project**: go-dt
+
+### [2026-11-13] Code comments explain why a design choice was made
+While planning E-2619 (Version, SemVer, VersionLabel), Mike added that comments in the code need to explain why we chose what we did, not only what the code does. When a plan settles design choices with him, include an item requiring that doc comments give each choice's reason (for example, why a rule rejects something, or where an ordering comes from).
+- **Project**: go-dt
