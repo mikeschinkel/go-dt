@@ -108,3 +108,7 @@ While planning E-2598 I said go-dt's next release should be v0.8.0 because E-256
 ### [2026-11-13] Restate what each lettered option means when asking Mike to pick one
 While settling E-2600 and its follow-ups, I asked 'file dt.Version with A or B?', where A and B had been defined several screens earlier. Mike answered B but meant A: he said the options had often scrolled out of view and he was going by memory. So, in any question that asks him to pick a lettered option, restate each option in a few words beside its letter, and when an answer contradicts what he wrote in the same message, confirm before acting on it.
 - **Project**: go-dt
+
+### [2026-11-13] Give Parse functions a pointer Args parameter even when no options exist yet
+Planning E-2619 (ParseVersion, ParseSemVer), I proposed parsers taking only the string, since no options were needed. Mike wants a pointer to an Args struct as the last parameter anyway, so adding an option later never changes the signature. Nil means defaults.
+- **Project**: go-dt
