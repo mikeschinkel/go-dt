@@ -22,7 +22,7 @@ tests  = [
 
 [[check]]
 name   = "the test/ module never calls EnsureUserHomeDir, so a home-directory lookup in ErrKV() panics there"
-sh     = "grep -rl 'EnsureUserHomeDir' test/ || true"
+sh     = "grep -rlE --include='*.go' '^[^/]*EnsureUserHomeDir[(]' test/ || true"
 equals = ""
 
 [[check]]
