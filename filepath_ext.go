@@ -143,7 +143,7 @@ func (fp Filepath) TrimTilde() (tdp PathSegments) {
 }
 
 func (fp Filepath) ErrKV() ErrKV {
-	return kv{k: "filepath", v: fp.ToTilde(OrFullPath)}
+	return kv{k: "filepath", v: fp}
 }
 
 func (fp Filepath) Touch(mode os.FileMode) (err error) {

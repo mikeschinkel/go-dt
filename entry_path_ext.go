@@ -251,7 +251,7 @@ end:
 }
 
 func (ep EntryPath) ErrKV() ErrKV {
-	return kv{k: "path", v: ep.ToTilde(OrFullPath)}
+	return kv{k: "path", v: ep}
 }
 
 func (ep EntryPath) EnsureFilepath(defaultName Filename) (fp Filepath, err error) {

@@ -217,7 +217,7 @@ func (dp DirPath) IsTidlePath() bool {
 }
 
 func (dp DirPath) ErrKV() ErrKV {
-	return kv{k: "dir_path", v: dp.ToTilde(OrFullPath)}
+	return kv{k: "dir_path", v: dp}
 }
 
 func (dp DirPath) TrimTilde() (tdp PathSegments) {

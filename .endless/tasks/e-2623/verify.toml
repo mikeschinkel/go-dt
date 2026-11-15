@@ -1,0 +1,60 @@
+# Verification suite for E-2623 — the path types' ErrKV() return the full
+# path without ToTilde().
+# DO NOT EDIT unless you ARE E-2623. See .endless/tasks/CLAUDE.md.
+#
+# test/err_kv_test.go holds P1-P3, in a test/ module that never calls
+# EnsureUserHomeDir() (P5). The sh checks cover what no test can: no ErrKV()
+# body looks up the home directory (P4), lint pinned and clean (P6), and the
+# exclusions (P7, P8).
+schema = 1
+task   = "E-2623"
+
+[[check]]
+name   = "DirPath, Filepath and EntryPath ErrKV() return the full path without EnsureUserHomeDir (fail fast)"
+runner = "gotest"
+dir    = "test"
+paths  = ["."]
+tests  = [
+  "TestDirPathErrKVReturnsFullPath",
+  "TestFilepathErrKVReturnsFullPath",
+  "TestEntryPathErrKVReturnsFullPath",
+]
+
+[[check]]
+name   = "the test/ module never calls EnsureUserHomeDir, so a home-directory lookup in ErrKV() panics there"
+sh     = "grep -rl 'EnsureUserHomeDir' test/ || true"
+equals = ""
+
+[[check]]
+name   = "no ErrKV() method body calls ToTilde or GetUserHomeDir"
+sh     = "for f in *.go; do awk '/^func \\(.*\\) ErrKV\\(\\) ErrKV \\{/{b=1} b{print FILENAME\":\"FNR\": \"$0} b&&/^\\}/{b=0}' \"$f\"; done | grep -E 'ToTilde|GetUserHomeDir' || true"
+equals = ""
+
+[[check]]
+name   = "the whole test/ module passes"
+runner = "gotest"
+dir    = "test"
+paths  = ["./..."]
+
+[[check]]
+name   = "root module tests still pass"
+runner = "gotest"
+paths  = ["./..."]
+
+[[check]]
+name = "the nested modules' tests still pass"
+sh   = "set -e; for d in dtx dtx/test appinfo appinfo/test dtglob dtglob/test; do (cd $d && go test ./... >/dev/null); done"
+
+[[check]]
+name   = "the CI workflow pins golangci-lint v2.15.0"
+sh     = "grep -c 'version: v2.15.0' .github/workflows/test.yml"
+equals = "1"
+
+[[check]]
+name = "the root and test/ modules lint clean"
+sh   = "set -e; golangci-lint run ./... >/dev/null; (cd test && golangci-lint run ./... >/dev/null)"
+
+[[check]]
+name   = "GetUserHomeDir, EnsureUserHomeDir, ToTilde and doterr.go are unchanged from main"
+sh     = "git diff --name-only main...HEAD -- user_home_dir.go tilde.go doterr.go"
+equals = ""
