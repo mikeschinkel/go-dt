@@ -116,3 +116,7 @@ Planning E-2619 (ParseVersion, ParseSemVer), I proposed parsers taking only the 
 ### [2026-11-13] Code comments explain why a design choice was made
 While planning E-2619 (Version, SemVer, VersionLabel), Mike added that comments in the code need to explain why we chose what we did, not only what the code does. When a plan settles design choices with him, include an item requiring that doc comments give each choice's reason (for example, why a rule rejects something, or where an ordering comes from).
 - **Project**: go-dt
+
+### [2026-11-14] Give each go-dt example module a unique module path
+In go-dt, while adding examples/hook_adapters (E-2598), I named its module 'example' like examples/basic_usage. GOWORK=off builds passed, but 'just work' lists every go.mod in go.work, and Go refuses a workspace where a module path appears twice ('module example appears multiple times in workspace'), so just test-unit, lint and examples all failed. Name a new example module example/<dir> and run just work + just examples before committing.
+- **Project**: go-dt
