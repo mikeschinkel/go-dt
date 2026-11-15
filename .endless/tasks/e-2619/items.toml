@@ -106,3 +106,8 @@ statement = "Does not change appinfo or any other caller of dt.Version"
 id = "P19"
 kind = "exclusion"
 statement = "Does not tag or release go-dt; the plan's v0.7.3 is for the Release workflow Mike runs"
+
+[[item]]
+id = "P21"
+kind = "deliverable"
+statement = "ParseVersion also refuses invalid UTF-8 with ErrInvalidUTF8, so every valid Version is a valid VersionLabel (P11)"
