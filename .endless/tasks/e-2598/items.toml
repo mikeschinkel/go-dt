@@ -43,3 +43,8 @@ statement = "Does not change dtx, appinfo, dtglob or any versioned module's go.m
 id = "P8"
 kind = "exclusion"
 statement = "Does not change go-dt's PublicSuffixClassifier or IDNAConverter interfaces or their Func adapters"
+
+[[item]]
+id = "P9"
+kind = "deliverable"
+statement = "go-dt's PublicSuffixClassifier and IDNAConverter doc comments point at the README's adapters instead of saying an adapter belongs in dtx"
