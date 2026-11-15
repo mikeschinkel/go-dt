@@ -56,7 +56,7 @@ equals = "./examples/hook_adapters/go.mod"
 
 [[check]]
 name   = "the hook interfaces and Func adapters change only in doc comments (P8)"
-sh     = "git diff -U0 $(git merge-base main HEAD) -- public_suffix.go idna.go | grep -E '^[-+][^-+]' | grep -vE '^[-+][[:space:]]*//'"
+sh     = "git diff -U0 $(git merge-base main HEAD) -- public_suffix.go idna.go | grep -E '^[-+][^-+]' | grep -vE '^[-+][[:space:]]*//' || true"
 equals = ""
 
 [[check]]
