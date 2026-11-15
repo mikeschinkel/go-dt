@@ -219,7 +219,9 @@ Types
 └── Core Types (all extend string)
     ├── Identifier (validated identifiers)
     ├── TimeFormat (time layout strings)
-    ├── Version (software version strings)
+    ├── VersionLabel (any version name, such as "latest")
+    │   └── Version (leading number, then any suffix)
+    │       └── SemVer (strict SemVer 2.0.0)
     ├── EntryPath (generic file or directory path)
     │   ├── DirPath (directory path)
     │   │   ├── TildeDirPath (tilde-prefixed directory path)
@@ -270,7 +272,7 @@ Many types in `dt` have associated `Parse<Type>()` functions:
 ```go
 filename, err := dt.ParseFilename("config.json")
 url, err := dt.ParseURL("https://example.com")
-version, err := dt.ParseVersion("1.2.3")
+version, err := dt.ParseVersion("1.2.3", nil)
 ```
 
 **Current Status:** These functions are currently lightweight casting functions. Over time, they will evolve to include robust validation similar to `url.Parse()` from the standard library.
@@ -776,13 +778,75 @@ ref := dt.Identifier("main")
 tag := dt.Identifier("v1.2.3")
 ```
 
+#### Version Types
+
+Three types, from strictest to loosest. Converting a narrower type to a wider
+one (`SemVer` → `Version` → `VersionLabel`) is a plain type conversion and
+always gives a valid value; `Version.ToSemVer()` goes the other way and can
+fail. Each `Parse*` function takes a pointer to an (as yet empty) `Args`
+struct, `nil` for the defaults, so adding an option never changes its
+signature. A parse error wraps the type's sentinel (`ErrInvalidVersion`,
+`ErrInvalidSemVer`, `ErrInvalidVersionLabel`), the fault's sentinel
+(`ErrInvalidMajorVersion`, `ErrInvalidMinorVersion`, `ErrInvalidPatchVersion`,
+`ErrLeadingZero`, `ErrInvalidPreRelease`, `ErrInvalidBuildMetadata`,
+`ErrEmpty`, ...) and the input.
+
 #### Version
 
-Software version string following semantic versioning conventions.
+A software version as real tools print it: an optional `v`, a number, more
+dot-separated numbers, then any suffix. `1.8.5.6`, `2.45.1.windows.1` and
+`2.50.1 (Apple Git-155)` are all Versions, though none is SemVer. The second
+and third parts must each be a number or start with a known pre-release word,
+so `1.x.7` and `1.2.x` (ranges, not versions) fail rather than silently
+dropping a part. Text without a leading number, such as `latest`, is a
+`VersionLabel`.
 
-**Key Methods:**
-- `Major()`, `Minor()`, `Patch()` — Extract version components
-- `Valid()` — Check if version is valid
+```go
+v, err := dt.ParseVersion("2.50.1 (Apple Git-155)", nil)
+v.Numbers()                       // [2 50 1]
+v.Suffix()                        // " (Apple Git-155)"
+v.Compare("2.50.1")               // 0: the suffix names a build, not a version
+dt.Version("1.0rc2").Compare("1.0rc10") // -1: numbers after a word compare as numbers
+```
+
+`Compare` compares numbers one at a time, a missing part counting as 0 (`1.2`
+equals `1.2.0`), then suffixes in PEP 440's order (except that PEP 440 treats `pre`/`preview`
+as `rc`): `dev` < `alpha`/`a` <
+`beta`/`b` < `pre`/`preview` < `rc`/`c` < an unknown `-` word (`-SNAPSHOT`) <
+no suffix. Other suffixes are ignored.
+
+**Key Methods:** `Major()`, `Minor()`, `Patch()` (0 when absent), `Numbers()`,
+`Suffix()`, `Compare()`, `CompareFunc()` (the caller's rule for suffixes),
+`ToSemVer()`, `Validate()`, `Valid()`
+
+#### SemVer
+
+A version that follows [SemVer 2.0.0](https://semver.org) exactly, with an
+optional leading `v` that is kept, because Go module tags carry it.
+
+```go
+sv, err := dt.ParseSemVer("v1.2.3-rc.1+build.5", nil)
+sv.PreRelease()                   // "rc.1"
+sv.BuildMetadata()                // "build.5"
+sv.HasVPrefix()                   // true
+sv.Compare("1.2.3-rc.1")          // 0: build metadata and the v do not count
+```
+
+`Compare` follows section 11, which ignores build metadata; `CompareFunc`
+calls the caller's function to break the ties `Compare` leaves.
+
+**Key Methods:** `Major()`, `Minor()`, `Patch()`, `Numbers()`, `PreRelease()`,
+`BuildMetadata()`, `HasVPrefix()`, `Compare()`, `CompareFunc()`, `Validate()`,
+`Valid()`
+
+#### VersionLabel
+
+Any non-empty, valid UTF-8 text with no control characters and no surrounding
+whitespace, such as `latest`, `nightly` or the Subversion revision `r1234`.
+Labels have no order of their own; `CompareFunc` orders them by the caller's
+function.
+
+**Key Methods:** `CompareFunc()`, `Validate()`, `Valid()`
 
 #### TimeFormat
 

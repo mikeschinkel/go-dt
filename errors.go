@@ -324,3 +324,50 @@ var (
 	// angle brackets do not pair (RFC 5322 section 3.4 angle-addr).
 	ErrAngleBracket = errors.New("angle bracket")
 )
+
+// Sentinels for the version types. Each type has an ErrInvalid<Type>
+// sentinel; the fault sentinels below say which rule failed. Every parse
+// error wraps one type sentinel, at least one fault sentinel and the input.
+var (
+	// ErrInvalidVersion marks text that is not a Version: no leading number,
+	// or a second or third part that is neither a number nor a known
+	// pre-release word.
+	ErrInvalidVersion = errors.New("invalid version")
+
+	// ErrInvalidSemVer marks text that is not a SemVer 2.0.0 version.
+	ErrInvalidSemVer = errors.New("invalid semantic version")
+
+	// ErrInvalidVersionLabel marks text that is not a VersionLabel: empty,
+	// invalid UTF-8, holding a control character, or with leading or
+	// trailing whitespace.
+	ErrInvalidVersionLabel = errors.New("invalid version label")
+
+	// ErrInvalidMajorVersion marks a version whose first part is missing,
+	// not a number, or too large for an int.
+	ErrInvalidMajorVersion = errors.New("invalid major version")
+
+	// ErrInvalidMinorVersion marks a version whose second part is not a
+	// number (for a Version, nor a known pre-release word), or is too large
+	// for an int; for a SemVer, also one whose second part is missing.
+	ErrInvalidMinorVersion = errors.New("invalid minor version")
+
+	// ErrInvalidPatchVersion marks a version whose third part is not a
+	// number (for a Version, nor a known pre-release word), or is too large
+	// for an int; for a SemVer, also one whose third part is missing or is
+	// followed by something other than "-", "+" or the end.
+	ErrInvalidPatchVersion = errors.New("invalid patch version")
+
+	// ErrLeadingZero marks a SemVer number with a leading zero, such as
+	// "01.2.3" or "1.2.3-rc.01", which SemVer 2.0.0 sections 2 and 9 forbid.
+	ErrLeadingZero = errors.New("number has a leading zero")
+
+	// ErrInvalidPreRelease marks a SemVer pre-release with an empty
+	// identifier or a character other than [0-9A-Za-z-] (SemVer 2.0.0
+	// section 9).
+	ErrInvalidPreRelease = errors.New("invalid pre-release")
+
+	// ErrInvalidBuildMetadata marks SemVer build metadata with an empty
+	// identifier or a character other than [0-9A-Za-z-] (SemVer 2.0.0
+	// section 10).
+	ErrInvalidBuildMetadata = errors.New("invalid build metadata")
+)

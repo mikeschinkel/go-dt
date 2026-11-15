@@ -1,0 +1,96 @@
+# Verification suite for E-2619 — parse and compare Version; add SemVer and
+# VersionLabel.
+# DO NOT EDIT unless you ARE E-2619. See .endless/tasks/CLAUDE.md.
+#
+# test/version_test.go and test/semver_test.go hold P1-P13 (parsing, faults,
+# accessors, ordering, widening, the SemVer spec's own examples). The sh
+# checks cover what no test can: the sentinels' doc comments (P14), the
+# README (P15), the reasons in the doc comments (P20), lint (P16) and that
+# appinfo is untouched (P18).
+schema = 1
+task   = "E-2619"
+
+[[check]]
+name   = "version, semver and version-label tests in the test/ module (fail fast)"
+runner = "gotest"
+dir    = "test"
+paths  = ["./..."]
+tests  = [
+  "TestParseVersionValid",
+  "TestParseVersionInvalid",
+  "TestVersionCompare",
+  "TestVersionCompareFunc",
+  "TestVersionToSemVer",
+  "TestParseVersionLabel",
+  "TestVersionLabelCompareFunc",
+  "TestVersionWidening",
+  "TestVersionErrKV",
+  "TestParseSemVerSpecExamples",
+  "TestParseSemVerFaults",
+  "TestParseSemVerTooLarge",
+  "TestSemVerAccessors",
+  "TestSemVerCompare",
+  "TestSemVerCompareFunc",
+]
+
+[[check]]
+name   = "the whole test/ module passes"
+runner = "gotest"
+dir    = "test"
+paths  = ["./..."]
+
+[[check]]
+name   = "root module tests still pass"
+runner = "gotest"
+paths  = ["./..."]
+
+[[check]]
+name = "fuzzing for 10s finds no SemVer that is not a Version, nor Version that is not a VersionLabel"
+sh   = "cd test && go test -run '^$' -fuzz '^FuzzVersionWidening$' -fuzztime 10s . >/dev/null && git status --porcelain testdata"
+equals = ""
+
+[[check]]
+name = "the nested modules' tests still pass"
+sh   = "set -e; for d in dtx dtx/test appinfo/test dtglob/test; do (cd $d && go test ./... >/dev/null); done"
+
+[[check]]
+name   = "each of the nine new sentinels has its own doc comment"
+sh     = "for n in ErrInvalidVersion ErrInvalidSemVer ErrInvalidVersionLabel ErrInvalidMajorVersion ErrInvalidMinorVersion ErrInvalidPatchVersion ErrLeadingZero ErrInvalidPreRelease ErrInvalidBuildMetadata; do grep -B2 -E \"^\t$n = errors.New\" errors.go | grep -q '^\t// ' || echo \"$n\"; done"
+equals = ""
+
+[[check]]
+name   = "types.go no longer declares Version; version.go does"
+sh     = "grep -c 'Version string' types.go version.go"
+equals = """
+types.go:0
+version.go:1"""
+
+[[check]]
+name   = "go doc gives the reasons: leading number, checked parts, PEP 440, the v prefix, section 11, labels' order"
+sh     = "{ go doc . Version; go doc . Version.Compare; go doc . SemVer; go doc . SemVer.Compare; go doc . VersionLabel; } | tr -s ' \\n' ' ' | grep -o -e 'nothing to compare' -e 'silently dropping' -e 'PEP 440' -e 'Go module tags' -e 'build metadata does not figure in precedence' -e 'no single rule' | sort -u"
+equals = """
+Go module tags
+PEP 440
+build metadata does not figure in precedence
+no single rule
+nothing to compare
+silently dropping"""
+
+[[check]]
+name   = "the README documents Version, SemVer and VersionLabel and no longer promises Version methods that do not exist"
+sh     = "grep -c -e '^#### Version$' -e '^#### SemVer$' -e '^#### VersionLabel$' -e 'Software version string following semantic versioning' -e 'ParseVersion(\"1.2.3\")' README.md"
+equals = "3"
+
+[[check]]
+name   = "the branch does not touch appinfo or any other caller of dt.Version"
+sh     = "git diff --name-only \"$(git merge-base HEAD main)\" -- appinfo dtx dtglob examples"
+equals = ""
+
+[[check]]
+name = "every module lints clean with golangci-lint v2.15.0"
+sh   = "just lint >/dev/null"
+
+[[check]]
+name   = "gofmt reports nothing across the repo"
+sh     = "gofmt -l . | grep -v '^.endless/' || true"
+equals = ""

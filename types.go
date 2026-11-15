@@ -8,10 +8,6 @@ type (
 
 	// Identifier has a letter or underscore, then letters, digits, or underscores.
 
-	// Version is a string uses for a software version. It is mainly without
-	// constraint as people have defined versions in many different ways over time.
-	Version string
-
 	// VolumeName returns the name of the mounted volume on Windows. It might be
 	// "C:" or "\\server\share". On other platforms it is always an empty string.
 	VolumeName string
