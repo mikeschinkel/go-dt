@@ -16,8 +16,8 @@ package dt
 // an IDNAConverter through their args; without one they reject a non-ASCII
 // host name with ErrUnicodeHostname. go-dt ships no implementation, because
 // IDNA's tables live in golang.org/x/net/idna and go-dt's go.mod stays
-// dependency-free. An adapter belongs in go-dt's dtx module or in the
-// caller's code.
+// dependency-free. go-dt's README shows an adapter over golang.org/x/net/idna
+// for callers to copy into their own code.
 type IDNAConverter interface {
 	// ToASCIIHostDomainName returns name with every U-label converted to an
 	// A-label, or an error when name is not a valid internationalized domain

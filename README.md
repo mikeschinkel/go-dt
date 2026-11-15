@@ -854,12 +854,102 @@ d, err = dt.ParseInternetDomain("foo.cromulent", &dt.ParseInternetDomainArgs{
 `IDNAConverter` hooks (with `ClassifyPublicSuffixFunc` and
 `ToASCIIHostDomainNameFunc` adapters) and leaves the implementation, such as
 `golang.org/x/net/publicsuffix` and `golang.org/x/net/idna`, to the caller.
+[Adapters over `golang.org/x/net`](#adapters-over-golangorgxnet) shows both,
+ready to copy.
 
 IDNA stands for "Internationalized Domain Names in Applications" (RFC 5890
 through RFC 5894): the standard that lets a domain name hold non-ASCII
 letters, as in `bücher.example`. DNS carries only ASCII, so IDNA encodes each
 such label as an ASCII "A-label" beginning `xn--`: `xn--bcher-kva.example`.
 Without an `IDNAConverter`, the Parse functions reject a non-ASCII host name.
+
+##### Adapters over `golang.org/x/net`
+
+go-dt ships no implementation of either hook. Copy the two adapters below into
+your own code instead. `golang.org/x/net/publicsuffix` imports
+`net/http/cookiejar` for a single declaration, which pulls `net/http` and
+`crypto/tls` into every program that imports it, and `golang.org/x/net/idna`
+depends on `golang.org/x/text`'s normalization and bidi tables. Shipping the
+adapters would hand those dependencies to every go-dt consumer, whether or not
+it uses them. As the Go proverb says, "a little copying is better than a little
+dependency."
+
+The `PublicSuffixClassifier` adapter maps `publicsuffix.PublicSuffix`'s `icann`
+flag to a `PublicSuffixKind`. `icann` is true for an ICANN suffix (`co.uk`), and
+false both for a private-section suffix (`github.io`) and for a top-level label
+the list does not hold (`cromulent`); only a private suffix contains a dot.
+
+```go
+import (
+	"strings"
+
+	"github.com/mikeschinkel/go-dt"
+	"golang.org/x/net/publicsuffix"
+)
+
+// classifyPublicSuffix implements dt.PublicSuffixClassifier, through
+// dt.ClassifyPublicSuffixFunc, over golang.org/x/net/publicsuffix. That package
+// reports icann false both for a private-section suffix ("github.io") and for
+// an unlisted top-level label ("cromulent"); only a private suffix holds a dot.
+func classifyPublicSuffix(domain dt.HostDomainName) (suffix dt.HostDomainName, kind dt.PublicSuffixKind) {
+	s, icann := publicsuffix.PublicSuffix(string(domain))
+	suffix = dt.HostDomainName(s)
+	switch {
+	case icann:
+		kind = dt.ICANNPublicSuffix
+	case strings.Contains(s, "."):
+		kind = dt.PrivatePublicSuffix
+	default:
+		kind = dt.UnlistedPublicSuffix
+	}
+	return suffix, kind
+}
+```
+
+The `IDNAConverter` adapter uses `idna.Lookup`, which applies RFC 5891 section
+5 to a name that already exists. `idna.Registration` applies the stricter rules
+of RFC 5891 section 4, for registering a new name.
+
+```go
+import (
+	"github.com/mikeschinkel/go-dt"
+	"golang.org/x/net/idna"
+)
+
+// toASCIIHostDomainName implements dt.IDNAConverter, through
+// dt.ToASCIIHostDomainNameFunc, over golang.org/x/net/idna. idna.Lookup applies
+// RFC 5891 section 5, for looking up a name that already exists; use
+// idna.Registration (RFC 5891 section 4) to apply the stricter rules for
+// registering a new one.
+func toASCIIHostDomainName(name string) (hdn dt.HostDomainName, err error) {
+	var ascii string
+	ascii, err = idna.Lookup.ToASCII(name)
+	if err != nil {
+		goto end
+	}
+	hdn = dt.HostDomainName(ascii)
+end:
+	return hdn, err
+}
+```
+
+Wrap each in its `Func` type to pass it to a Parse function:
+
+```go
+args := &dt.ParseInternetDomainArgs{
+    PublicSuffixClassifier: dt.ClassifyPublicSuffixFunc(classifyPublicSuffix),
+    IDNAConverter:          dt.ToASCIIHostDomainNameFunc(toASCIIHostDomainName),
+}
+d, err := dt.ParseInternetDomain("bücher.example", args)
+// fails with ErrUnlistedPublicSuffix: "example" (RFC 2606) is on no list
+args.AcceptedSuffixes = []dt.HostDomainName{"example"}
+d, err = dt.ParseInternetDomain("bücher.example", args)
+// "xn--bcher-kva.example"
+```
+
+The [`examples/hook_adapters`](examples/hook_adapters) module holds the same
+code, so `just examples` compile-checks it against go-dt and `golang.org/x/net`;
+`go run .` there parses a few domains through both adapters.
 
 #### DNSName
 

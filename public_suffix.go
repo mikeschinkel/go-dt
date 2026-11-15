@@ -32,9 +32,9 @@ const (
 // a domain under an unlisted suffix and a domain that is itself a public
 // suffix.
 //
-// go-dt ships no implementation, so its go.mod stays dependency-free. An
-// implementation backed by golang.org/x/net/publicsuffix belongs in go-dt's
-// dtx module, or in the caller's code.
+// go-dt ships no implementation, so its go.mod stays dependency-free. go-dt's
+// README shows an adapter over golang.org/x/net/publicsuffix for callers to
+// copy into their own code.
 //
 // The interface pairs with ClassifyPublicSuffixFunc the way http.Handler pairs
 // with http.HandlerFunc. It does not reuse net/http/cookiejar's

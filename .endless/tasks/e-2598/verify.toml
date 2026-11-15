@@ -1,0 +1,64 @@
+# Verification suite for E-2598 — copyable golang.org/x/net hook adapters in
+# go-dt's README, compile-checked by examples/hook_adapters.
+# DO NOT EDIT unless you ARE E-2598. See .endless/tasks/CLAUDE.md.
+#
+# The change is documentation plus an example module, so no native test covers
+# it beyond the root suite still passing; the sh checks prove the example
+# builds and behaves (P4, P5), the README's code is the example's code (P6),
+# the README's prose (P1-P3), and the exclusions (P7, P8).
+schema = 1
+task   = "E-2598"
+
+[[check]]
+name   = "root module tests still pass"
+runner = "gotest"
+paths  = ["./..."]
+
+[[check]]
+name = "examples/hook_adapters builds and vets as CI sees it (P4)"
+dir  = "examples/hook_adapters"
+sh   = "GOWORK=off go build ./... && GOWORK=off go vet ./..."
+
+[[check]]
+name   = "examples/hook_adapters classifies and converts the five domains, and AcceptedSuffixes admits bücher.example (P1, P2, P5)"
+dir    = "examples/hook_adapters"
+sh     = "GOWORK=off go run ."
+equals = """
+foo.cromulent    rejected: unlisted public suffix
+foo.github.io    accepted as foo.github.io
+example.co.uk    accepted as example.co.uk
+co.uk            rejected: is a public suffix
+bücher.example   rejected: unlisted public suffix
+bücher.example   accepted as xn--bcher-kva.example (with AcceptedSuffixes: example)"""
+
+[[check]]
+name   = "the README's two adapter blocks are the example's adapter files, minus the package line (P6)"
+sh     = """python3 -c '
+import re, sys
+blocks = re.findall(r"```go\\n(.*?)```", open("README.md").read(), re.S)
+for f in ("public_suffix.go", "idna.go"):
+    body = open("examples/hook_adapters/" + f).read().split("\\n", 2)[2]
+    if body not in blocks:
+        print("README has no block matching", f)
+'"""
+equals = ""
+
+[[check]]
+name   = "the README says why go-dt ships neither adapter, names idna.Registration, and explains IDNA (P2, P3)"
+sh     = "for p in '##### Adapters over `golang.org/x/net`' 'net/http/cookiejar' 'golang.org/x/text' 'a little copying is better than a little' 'idna.Registration' 'Internationalized Domain Names in Applications' 'examples/hook_adapters'; do grep -qF -- \"$p\" README.md || echo \"missing $p\"; done"
+equals = ""
+
+[[check]]
+name   = "only examples/hook_adapters requires golang.org/x/net, and dtx, appinfo and dtglob are untouched (P7)"
+sh     = "grep -l 'golang.org/x/net' $(find . -path ./.endless -prune -o -name go.mod -print) | sort; git diff --name-only $(git merge-base main HEAD) -- dtx appinfo dtglob go.mod"
+equals = "./examples/hook_adapters/go.mod"
+
+[[check]]
+name   = "the hook interfaces and Func adapters change only in doc comments (P8)"
+sh     = "git diff -U0 $(git merge-base main HEAD) -- public_suffix.go idna.go | grep -E '^[-+][^-+]' | grep -vE '^[-+][[:space:]]*//'"
+equals = ""
+
+[[check]]
+name = "examples/hook_adapters lints clean"
+dir  = "examples/hook_adapters"
+sh   = "GOWORK=off go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0 run ./... --timeout=5m"
