@@ -67,7 +67,7 @@ version.go:1"""
 
 [[check]]
 name   = "go doc gives the reasons: leading number, checked parts, PEP 440, the v prefix, section 11, labels' order"
-sh     = "{ go doc . Version; go doc . Version.Compare; go doc . SemVer; go doc . SemVer.Compare; go doc . VersionLabel; } | tr -s ' \\n' ' ' | grep -o -e 'nothing to compare' -e 'silently dropping' -e 'PEP 440' -e 'Go module tags' -e 'build metadata does not figure in precedence' -e 'no single rule' | sort -u"
+sh     = "{ go doc . Version; go doc . Version.Compare; go doc . SemVer; go doc . SemVer.Compare; go doc . VersionLabel; } | tr -s ' \\n' ' ' | grep -o -e 'nothing to compare' -e 'silently dropping' -e 'PEP 440' -e 'Go module tags' -e 'build metadata does not figure in precedence' -e 'no single rule' | LC_ALL=C sort -u"
 equals = """
 Go module tags
 PEP 440
