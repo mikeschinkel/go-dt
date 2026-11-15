@@ -1,0 +1,1 @@
+Mike, 2026-11-14: every known consumer of a module path (gomion, go-fsfix's GoModFixture through NewGoMod) already imports goutil, and goutil has x/mod's module.CheckPath for validation where go-dt would hand-write the rules. ModulePath stays goutil.ModulePath; a later goutil-free consumer can be served by moving it and leaving an alias.
