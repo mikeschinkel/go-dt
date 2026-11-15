@@ -17,7 +17,7 @@ paths  = ["./..."]
 [[check]]
 name = "examples/hook_adapters builds and vets as CI sees it (P4)"
 dir  = "examples/hook_adapters"
-sh   = "GOWORK=off go build ./... && GOWORK=off go vet ./..."
+sh   = "GOWORK=off go build -o /dev/null . && GOWORK=off go vet ./..."
 
 [[check]]
 name   = "examples/hook_adapters classifies and converts the six domains, and AcceptedSuffixes admits bücher.example (P1, P2, P5)"
