@@ -50,7 +50,7 @@ statement = "Does not change doterr.go or how entry.Error() writes metadata, and
 [[item]]
 id = "P9"
 kind = "exclusion"
-statement = "Does not add $HOME-to-~ replacement to go-cliutil's error printing; that waits until full paths in printed errors are recognized as a problem"
+statement = "Does not shorten paths in printed errors; go-cliutil's E-2626 does that"
 
 [[item]]
 id = "P10"
