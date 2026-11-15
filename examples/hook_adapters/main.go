@@ -21,6 +21,7 @@ func main() {
 		"foo.github.io",
 		"example.co.uk",
 		"co.uk",
+		"bücher.de",
 		"bücher.example",
 	} {
 		d, err := dt.ParseInternetDomain(input, args)

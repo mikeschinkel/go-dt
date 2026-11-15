@@ -20,7 +20,7 @@ dir  = "examples/hook_adapters"
 sh   = "GOWORK=off go build ./... && GOWORK=off go vet ./..."
 
 [[check]]
-name   = "examples/hook_adapters classifies and converts the five domains, and AcceptedSuffixes admits bücher.example (P1, P2, P5)"
+name   = "examples/hook_adapters classifies and converts the six domains, and AcceptedSuffixes admits bücher.example (P1, P2, P5)"
 dir    = "examples/hook_adapters"
 sh     = "GOWORK=off go run ."
 equals = """
@@ -28,6 +28,7 @@ foo.cromulent    rejected: unlisted public suffix
 foo.github.io    accepted as foo.github.io
 example.co.uk    accepted as example.co.uk
 co.uk            rejected: is a public suffix
+bücher.de        accepted as xn--bcher-kva.de
 bücher.example   rejected: unlisted public suffix
 bücher.example   accepted as xn--bcher-kva.example (with AcceptedSuffixes: example)"""
 

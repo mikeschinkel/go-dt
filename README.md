@@ -940,7 +940,9 @@ args := &dt.ParseInternetDomainArgs{
     PublicSuffixClassifier: dt.ClassifyPublicSuffixFunc(classifyPublicSuffix),
     IDNAConverter:          dt.ToASCIIHostDomainNameFunc(toASCIIHostDomainName),
 }
-d, err := dt.ParseInternetDomain("bücher.example", args)
+d, err := dt.ParseInternetDomain("bücher.de", args)
+// "xn--bcher-kva.de"
+d, err = dt.ParseInternetDomain("bücher.example", args)
 // fails with ErrUnlistedPublicSuffix: "example" (RFC 2606) is on no list
 args.AcceptedSuffixes = []dt.HostDomainName{"example"}
 d, err = dt.ParseInternetDomain("bücher.example", args)
