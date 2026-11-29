@@ -1,0 +1,1 @@
+Moved to go-versions E-2707: Mike decided on 2026-11-29 that scheme-specific version ordering and constraints do not belong in go-dt, whose types must have rock-solid rules. E-2707's context carries Mike's answers from this task's planning (vendor-build matching, pre-release rule).
