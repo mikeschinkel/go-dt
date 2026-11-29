@@ -13,7 +13,7 @@
 - `just test-corpus` — execute fuzz corpus regressions via `TestFuzzCorpus` in each module.
 - `just lint` — run golangci-lint (v2.15.0) across modules.
 - `just fmt` / `just vet` — gofmt all files; go vet.
-- `just build` — compile packages; `just examples` builds each example into `./bin/`.
+- `just build` — compile packages; `just examples` builds each example into `./bin/`, then runs each example module's tests, which run the example and check its output.
 - `just ci` — convenience recipe that runs fmt, vet, lint, and full test suite locally.
 
 ## Coding Style & Naming Conventions

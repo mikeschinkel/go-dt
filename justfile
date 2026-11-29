@@ -80,7 +80,8 @@ tidy:
 build:
     go build ./...
 
-# Build all examples to ./bin/
+# Build every example to ./bin/, then run each example's tests, which run the
+# example and check its output
 examples:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -91,6 +92,10 @@ examples:
         (cd "$example" && go build -o "../../bin/$name" .)
     done
     echo "Examples built to ./bin/"
+    for example in examples/*/; do
+        echo "Testing $(basename "$example")..."
+        (cd "$example" && go test ./...)
+    done
 
 # Clean build artifacts
 clean:

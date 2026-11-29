@@ -1,0 +1,27 @@
+# Verification suite for E-2694 — smoke tests for go-dt's example modules.
+# DO NOT EDIT unless you ARE E-2694. See .endless/tasks/CLAUDE.md.
+schema = 1
+task   = "E-2694"
+
+[[check]]
+name = "every example module's smoke test passes with GOWORK=off"
+sh   = "set -e; export GOWORK=off; for d in examples/*/; do (cd \"$d\" && go test -count=1 ./...); done"
+
+[[check]]
+name   = "every example module has a main_test.go with an // Output: comment"
+sh     = "for d in examples/*/; do test -f \"$d/main_test.go\" && grep -q '// Output:' \"$d/main_test.go\" || echo \"$d\"; done"
+equals = ""
+
+[[check]]
+name = "changing what an example prints makes its test fail"
+sh   = "set -e; tmp=$(mktemp -d); cp -R . \"$tmp/r\"; cd \"$tmp/r/examples/basic_usage\"; sed -i.bak 's/Filename: %s/File name: %s/' main.go; if GOWORK=off go test -count=1 ./... >/dev/null 2>&1; then echo 'test passed on changed output'; exit 1; fi; rm -rf \"$tmp\""
+
+[[check]]
+name     = "just examples builds and tests every example"
+sh       = "GOWORK=off just examples 2>&1"
+contains = "Testing hook_adapters...\nok  \texample/hook_adapters"
+
+[[check]]
+name     = "AGENTS.md says just examples tests the examples"
+sh       = "grep 'just examples' AGENTS.md"
+contains = "runs each example module's tests"
