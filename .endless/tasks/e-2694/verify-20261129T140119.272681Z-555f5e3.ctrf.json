@@ -1,0 +1,141 @@
+{
+  "reportFormat": "CTRF",
+  "specVersion": "0.2.0",
+  "results": {
+    "tool": {
+      "name": "endless"
+    },
+    "summary": {
+      "tests": 15,
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "pending": 0,
+      "other": 0,
+      "start": 1795960876110,
+      "stop": 1795960879271
+    },
+    "tests": [
+      {
+        "name": "go.mod is tidy without go.work",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (appinfo)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (appinfo)"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (appinfo/test)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (appinfo/test)"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (dtglob)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (dtglob)"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (dtglob/test)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (dtglob/test)"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (dtx)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (dtx)"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (dtx/test)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (dtx/test)"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (examples/basic_usage)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (examples/basic_usage)"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (examples/hook_adapters)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (examples/hook_adapters)"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (test)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (test)"
+        }
+      },
+      {
+        "name": "every example module's smoke test passes with GOWORK=off",
+        "status": "passed",
+        "duration": 1512,
+        "labels": {
+          "check": "every example module's smoke test passes with GOWORK=off"
+        }
+      },
+      {
+        "name": "every example module has a main_test.go with an // Output: comment",
+        "status": "passed",
+        "duration": 10,
+        "labels": {
+          "check": "every example module has a main_test.go with an // Output: comment"
+        }
+      },
+      {
+        "name": "changing what an example prints makes its test fail",
+        "status": "passed",
+        "duration": 773,
+        "labels": {
+          "check": "changing what an example prints makes its test fail"
+        }
+      },
+      {
+        "name": "just examples builds and tests every example",
+        "status": "passed",
+        "duration": 856,
+        "labels": {
+          "check": "just examples builds and tests every example"
+        }
+      },
+      {
+        "name": "AGENTS.md says just examples tests the examples",
+        "status": "passed",
+        "duration": 7,
+        "labels": {
+          "check": "AGENTS.md says just examples tests the examples"
+        }
+      }
+    ]
+  }
+}
