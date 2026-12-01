@@ -7,17 +7,12 @@ import (
 )
 
 // VersionLabel names a software version that need not start with a number,
-// such as "latest", "nightly" or the Subversion revision "r1234".
+// such as "latest", "stable", "go1.22" or the Subversion revision "r1234".
 //
-// VersionLabel is the widest of the three version types: every SemVer
-// converts to a valid Version, and every Version converts to a valid
-// VersionLabel, each with a plain type conversion.
-//
-// A label has no order of its own. Labels are named by projects, not by a
-// standard, so no single rule could say whether "nightly" sorts above
-// "latest" or how "r99" compares with "r100"; CompareFunc orders labels by a
-// rule the caller supplies, which is how a caller orders Subversion
-// revisions.
+// VersionLabel is the wider of the two version types: every Version converts
+// to a valid VersionLabel with a plain type conversion. A label has no order
+// and no parts; it is text checked only against the rules every version
+// type shares.
 type VersionLabel string
 
 // ParseVersionLabelArgs holds the options for ParseVersionLabel. It has none
@@ -54,13 +49,6 @@ func (l VersionLabel) Valid() bool {
 // ErrKV returns l as error metadata under the key "version_label".
 func (l VersionLabel) ErrKV() ErrKV {
 	return kv{k: "version_label", v: l}
-}
-
-// CompareFunc returns fn(l, other). Labels have no order of their own (see
-// VersionLabel), so fn decides it; fn returns a negative number when a sorts
-// before b, a positive number when after, and 0 when they are equal.
-func (l VersionLabel) CompareFunc(other VersionLabel, fn func(a, b VersionLabel) int) int {
-	return fn(l, other)
 }
 
 // versionTextFault returns the sentinel for the first rule s breaks among

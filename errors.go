@@ -329,45 +329,26 @@ var (
 // sentinel; the fault sentinels below say which rule failed. Every parse
 // error wraps one type sentinel, at least one fault sentinel and the input.
 var (
-	// ErrInvalidVersion marks text that is not a Version: no leading number,
-	// or a second or third part that is neither a number nor a known
-	// pre-release word.
+	// ErrInvalidVersion marks text that is not a Version: text no version
+	// type accepts, no leading digit, a number too large, or a wildcard
+	// after the release numbers.
 	ErrInvalidVersion = errors.New("invalid version")
-
-	// ErrInvalidSemVer marks text that is not a SemVer 2.0.0 version.
-	ErrInvalidSemVer = errors.New("invalid semantic version")
 
 	// ErrInvalidVersionLabel marks text that is not a VersionLabel: empty,
 	// invalid UTF-8, holding a control character, or with leading or
 	// trailing whitespace.
 	ErrInvalidVersionLabel = errors.New("invalid version label")
 
-	// ErrInvalidMajorVersion marks a version whose first part is missing,
-	// not a number, or too large for an int.
-	ErrInvalidMajorVersion = errors.New("invalid major version")
+	// ErrMissingLeadingDigit marks a version with no ASCII digit after its
+	// optional "v", or none after its epoch's ":" or "!".
+	ErrMissingLeadingDigit = errors.New("missing leading digit")
 
-	// ErrInvalidMinorVersion marks a version whose second part is not a
-	// number (for a Version, nor a known pre-release word), or is too large
-	// for an int; for a SemVer, also one whose second part is missing.
-	ErrInvalidMinorVersion = errors.New("invalid minor version")
+	// ErrNumberTooLarge marks a version whose epoch or release number is
+	// above math.MaxInt32. It is joined with strconv's *NumError.
+	ErrNumberTooLarge = errors.New("number too large")
 
-	// ErrInvalidPatchVersion marks a version whose third part is not a
-	// number (for a Version, nor a known pre-release word), or is too large
-	// for an int; for a SemVer, also one whose third part is missing or is
-	// followed by something other than "-", "+" or the end.
-	ErrInvalidPatchVersion = errors.New("invalid patch version")
-
-	// ErrLeadingZero marks a SemVer number with a leading zero, such as
-	// "01.2.3" or "1.2.3-rc.01", which SemVer 2.0.0 sections 2 and 9 forbid.
-	ErrLeadingZero = errors.New("number has a leading zero")
-
-	// ErrInvalidPreRelease marks a SemVer pre-release with an empty
-	// identifier or a character other than [0-9A-Za-z-] (SemVer 2.0.0
-	// section 9).
-	ErrInvalidPreRelease = errors.New("invalid pre-release")
-
-	// ErrInvalidBuildMetadata marks SemVer build metadata with an empty
-	// identifier or a character other than [0-9A-Za-z-] (SemVer 2.0.0
-	// section 10).
-	ErrInvalidBuildMetadata = errors.New("invalid build metadata")
+	// ErrVersionWildcard marks a version whose part right after the release
+	// numbers is exactly "x", "X" or "*", as in "1.2.x": a wildcard makes
+	// the text a range, not a version.
+	ErrVersionWildcard = errors.New("wildcard in version")
 )

@@ -221,7 +221,6 @@ Types
     ├── TimeFormat (time layout strings)
     ├── VersionLabel (any version name, such as "latest")
     │   └── Version (leading number, then any suffix)
-    │       └── SemVer (strict SemVer 2.0.0)
     ├── EntryPath (generic file or directory path)
     │   ├── DirPath (directory path)
     │   │   ├── TildeDirPath (tilde-prefixed directory path)
@@ -780,73 +779,59 @@ tag := dt.Identifier("v1.2.3")
 
 #### Version Types
 
-Three types, from strictest to loosest. Converting a narrower type to a wider
-one (`SemVer` → `Version` → `VersionLabel`) is a plain type conversion and
-always gives a valid value; `Version.ToSemVer()` goes the other way and can
-fail. Each `Parse*` function takes a pointer to an (as yet empty) `Args`
-struct, `nil` for the defaults, so adding an option never changes its
+Two types, checked only against rules every version scheme satisfies, so
+neither knows any one scheme's rules and neither has an order. Converting a
+`Version` to a `VersionLabel` is a plain type conversion and always gives a
+valid value. Each `Parse*` function takes a pointer to an (as yet empty)
+`Args` struct, `nil` for the defaults, so adding an option never changes its
 signature. A parse error wraps the type's sentinel (`ErrInvalidVersion`,
-`ErrInvalidSemVer`, `ErrInvalidVersionLabel`), the fault's sentinel
-(`ErrInvalidMajorVersion`, `ErrInvalidMinorVersion`, `ErrInvalidPatchVersion`,
-`ErrLeadingZero`, `ErrInvalidPreRelease`, `ErrInvalidBuildMetadata`,
-`ErrEmpty`, ...) and the input.
+`ErrInvalidVersionLabel`), the fault's sentinel (`ErrEmpty`,
+`ErrInvalidUTF8`, `ErrControlCharacter`, `ErrSurroundingWhitespace`,
+`ErrMissingLeadingDigit`, `ErrNumberTooLarge`, `ErrVersionWildcard`) and the
+input.
 
 #### Version
 
-A software version as real tools print it: an optional `v`, a number, more
-dot-separated numbers, then any suffix. `1.8.5.6`, `2.45.1.windows.1` and
-`2.50.1 (Apple Git-155)` are all Versions, though none is SemVer. The second
-and third parts must each be a number or start with a known pre-release word,
-so `1.x.7` and `1.2.x` (ranges, not versions) fail rather than silently
-dropping a part. Text without a leading number, such as `latest`, is a
-`VersionLabel`.
+A software version: an optional lowercase `v`, then a number, then anything.
+SemVer (`v1.0.0-rc.1+build.5`), PEP 440 (`1!2.0`), Debian (`1:2.30-1`), git
+(`2.50.1 (Apple Git-155)`, `2.45.1.windows.1`), OpenSSL (`1.1.1w`), Java
+(`17.0.2+8`) and calendar versions (`2024.10`) are all Versions.
+
+The methods read the text in three positions:
+
+- the **epoch**, a number followed by `:` (Debian, RPM, pacman) or `!`
+  (PEP 440);
+- the **release numbers**, the dot-separated numbers after the `v` and the
+  epoch, stopping at the first part that is not a number;
+- the **suffix**, everything after the release numbers.
+
+These are positions, not meanings: `Major()` is the first release number,
+whether or not the product calls it its major version.
 
 ```go
-v, err := dt.ParseVersion("2.50.1 (Apple Git-155)", nil)
-v.Numbers()                       // [2 50 1]
-v.Suffix()                        // " (Apple Git-155)"
-v.Compare("2.50.1")               // 0: the suffix names a build, not a version
-dt.Version("1.0rc2").Compare("1.0rc10") // -1: numbers after a word compare as numbers
+v, err := dt.ParseVersion("1:2.30-1", nil)
+v.Epoch()                         // 1
+v.Major(), v.Minor(), v.Patch()   // 2, 30, 0
+v.Numbers()                       // [2 30]: its length tells 1 from 1.0
+v.Suffix()                        // "-1"
 ```
 
-`Compare` compares numbers one at a time, a missing part counting as 0 (`1.2`
-equals `1.2.0`), then suffixes in PEP 440's order (except that PEP 440 treats `pre`/`preview`
-as `rc`): `dev` < `alpha`/`a` <
-`beta`/`b` < `pre`/`preview` < `rc`/`c` < an unknown `-` word (`-SNAPSHOT`) <
-no suffix. Other suffixes are ignored.
+`ParseVersion` rejects text with no digit after the `v` or after an epoch
+(`latest`, `V1.0`, `1:`), an epoch or release number above `math.MaxInt32`
+on every platform, and a wildcard part right after the release numbers
+(`1.2.x`, `1.2.*`, `2.x-dev`), since a wildcard makes the text a range. Text
+that breaks these rules is a `VersionLabel`, or a type of the caller's own.
 
-**Key Methods:** `Major()`, `Minor()`, `Patch()` (0 when absent), `Numbers()`,
-`Suffix()`, `Compare()`, `CompareFunc()` (the caller's rule for suffixes),
-`ToSemVer()`, `Validate()`, `Valid()`
-
-#### SemVer
-
-A version that follows [SemVer 2.0.0](https://semver.org) exactly, with an
-optional leading `v` that is kept, because Go module tags carry it.
-
-```go
-sv, err := dt.ParseSemVer("v1.2.3-rc.1+build.5", nil)
-sv.PreRelease()                   // "rc.1"
-sv.BuildMetadata()                // "build.5"
-sv.HasVPrefix()                   // true
-sv.Compare("1.2.3-rc.1")          // 0: build metadata and the v do not count
-```
-
-`Compare` follows section 11, which ignores build metadata; `CompareFunc`
-calls the caller's function to break the ties `Compare` leaves.
-
-**Key Methods:** `Major()`, `Minor()`, `Patch()`, `Numbers()`, `PreRelease()`,
-`BuildMetadata()`, `HasVPrefix()`, `Compare()`, `CompareFunc()`, `Validate()`,
-`Valid()`
+**Key Methods:** `Epoch()`, `Major()`, `Minor()`, `Patch()` (0 when absent),
+`Numbers()`, `Suffix()`, `Validate()`, `Valid()`
 
 #### VersionLabel
 
 Any non-empty, valid UTF-8 text with no control characters and no surrounding
-whitespace, such as `latest`, `nightly` or the Subversion revision `r1234`.
-Labels have no order of their own; `CompareFunc` orders them by the caller's
-function.
+whitespace, such as `latest`, `stable`, `go1.22` or the Subversion revision
+`r1234`. A label has no order and no parts.
 
-**Key Methods:** `CompareFunc()`, `Validate()`, `Valid()`
+**Key Methods:** `Validate()`, `Valid()`
 
 #### TimeFormat
 

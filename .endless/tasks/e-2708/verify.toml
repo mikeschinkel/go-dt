@@ -1,0 +1,79 @@
+# Verification suite for E-2708 — trim dt.Version and dt.VersionLabel to
+# rules every version scheme satisfies.
+# DO NOT EDIT unless you ARE E-2708. See .endless/tasks/CLAUDE.md.
+#
+# The sh checks say GOWORK=off, so they see go-dt as CI and a consumer do.
+# The gotest checks need no go.work: the test module reaches the code on
+# disk through its replace directive.
+schema = 1
+task   = "E-2708"
+
+[[check]]
+name   = "P1-P10, P17: Version and VersionLabel tests in the test module"
+runner = "gotest"
+dir    = "test"
+tests  = ["TestParseVersionValid", "TestParseVersionInvalid", "TestParseVersionLabel", "TestVersionWidening", "TestVersionErrKV"]
+paths  = ["."]
+
+[[check]]
+name   = "P18: root module tests"
+runner = "gotest"
+paths  = ["./..."]
+
+[[check]]
+name   = "P18: test module tests"
+runner = "gotest"
+dir    = "test"
+paths  = ["./..."]
+
+[[check]]
+name = "P18: go build ./... and go vet ./... pass with GOWORK=off"
+sh   = "GOWORK=off go build -o /dev/null ./... && GOWORK=off go vet ./..."
+
+[[check]]
+name = "P18: just lint is clean in every module"
+sh   = "GOWORK=off just lint"
+
+[[check]]
+name     = "P4-P7: Version has Epoch, Major, Minor, Patch, Numbers and Suffix"
+sh       = "GOWORK=off go doc . Version | grep -E '^func \\(v Version\\) (Epoch|Major|Minor|Patch|Numbers|Suffix)\\(' | sort"
+equals   = "func (v Version) Epoch() int\nfunc (v Version) Major() int\nfunc (v Version) Minor() int\nfunc (v Version) Numbers() []int\nfunc (v Version) Patch() int\nfunc (v Version) Suffix() string"
+
+[[check]]
+name   = "P11, P12: no SemVer, ToSemVer, Compare or CompareFunc in go-dt's Go code"
+sh     = "git grep -nE 'type SemVer|ParseSemVer|ToSemVer|\\) Compare\\(|CompareFunc' -- '*.go' ':(exclude).endless' || true"
+equals = ""
+
+[[check]]
+name = "P11: semver.go and test/semver_test.go are gone"
+sh   = "test ! -e semver.go && test ! -e test/semver_test.go"
+
+[[check]]
+name   = "P13: errors.go no longer defines the SemVer and part sentinels"
+sh     = "grep -nE 'ErrInvalidSemVer|ErrInvalid(Major|Minor|Patch)Version|ErrLeadingZero|ErrInvalidPreRelease|ErrInvalidBuildMetadata' errors.go || true"
+equals = ""
+
+[[check]]
+name   = "P3, P8, P9: errors.go defines the three new fault sentinels"
+sh     = "grep -cE '^\\s+Err(MissingLeadingDigit|NumberTooLarge|VersionWildcard) = errors.New' errors.go"
+equals = "3"
+
+[[check]]
+name   = "P14: no helpers left from the removed code; isAllDigits stays"
+sh     = "git grep -nwE 'compareDigits|leadingLetters|isASCIILetter|versionPartSentinel|preReleaseRanks|parseVersionSuffix|compareVersionSuffixes|comparePreRelease' -- '*.go' ':(exclude).endless' || true; git grep -lw 'func isAllDigits' -- '*.go'"
+equals = "host_domain_name.go"
+
+[[check]]
+name   = "P16: README has no SemVer subsection and no SemVer node in the hierarchy"
+sh     = "grep -nE '^#### SemVer|└── SemVer|ToSemVer|CompareFunc' README.md || true"
+equals = ""
+
+[[check]]
+name     = "P16: README documents the new Version methods and sentinels"
+sh       = "for w in 'Epoch()' 'Suffix()' 'Numbers()' ErrMissingLeadingDigit ErrNumberTooLarge ErrVersionWildcard; do grep -qF -- \"$w\" README.md || echo \"missing $w\"; done"
+equals   = ""
+
+[[check]]
+name   = "P22: appinfo is untouched"
+sh     = "git diff --name-only main...HEAD -- appinfo"
+equals = ""
