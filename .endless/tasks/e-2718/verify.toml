@@ -1,0 +1,27 @@
+# Verification suite for E-2718 — release go-dt's root module as v0.8.0.
+# DO NOT EDIT unless you ARE E-2718. See .endless/tasks/CLAUDE.md.
+#
+# The checks read public endpoints over HTTPS, so they need no gh login or
+# SSH key from the runner's temporary HOME.
+schema = 1
+task   = "E-2718"
+
+[[check]]
+name   = "P1: origin has tag v0.8.0 at a commit containing 3965d11eabc8"
+sh     = "git fetch -q https://github.com/mikeschinkel/go-dt refs/tags/v0.8.0 && git merge-base --is-ancestor 3965d11eabc8 FETCH_HEAD && echo ok"
+equals = "ok"
+
+[[check]]
+name   = "P1: GitHub has a published release for v0.8.0"
+sh     = "curl -fsS https://api.github.com/repos/mikeschinkel/go-dt/releases/tags/v0.8.0 | grep -o '\"draft\": *false' | tr -d ' '"
+equals = "\"draft\":false"
+
+[[check]]
+name   = "P2: the Go module proxy serves github.com/mikeschinkel/go-dt@v0.8.0"
+sh     = "curl -fsS https://proxy.golang.org/github.com/mikeschinkel/go-dt/@v/v0.8.0.info | grep -o '\"Version\":\"v0.8.0\"'"
+equals = "\"Version\":\"v0.8.0\""
+
+[[check]]
+name   = "P3: no nested module tag points at v0.8.0's commit"
+sh     = "r=$(git ls-remote --tags https://github.com/mikeschinkel/go-dt); c=$(printf '%s\\n' \"$r\" | awk '$2==\"refs/tags/v0.8.0^{}\"{print $1}'); printf '%s\\n' \"$r\" | grep -E 'refs/tags/(dtx|appinfo|dtglob)/' | awk -v c=\"$c\" '$1==c' | wc -l | tr -d ' '"
+equals = "0"
