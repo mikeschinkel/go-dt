@@ -1,6 +1,6 @@
 # Plan: release go-dt v0.8.0
 
-go-versions requires go-dt at an untagged commit past v0.7.2, and go-binaries (E-2633) must require go-dt and go-versions by tagged releases. Tag go-dt's root module at what origin/main holds now.
+go-dt's root module has gone untagged since v0.7.2. Tag it at what origin/main holds now, so it can be required by a tagged version.
 
 - Release the root module as v0.8.0 by running go-dt's Release workflow (module `root`, version `v0.8.0`) with `gh workflow run`. Don't create the tag by hand. The changes since v0.7.2 add API (`dt.SemVer`, `dt.VersionLabel`, the git types' `ErrKV` methods) and change behavior (`ErrKV` on the path types now returns the full path), so a pre-v1 minor bump fits.
 - Before running it, confirm that `just ensure-valid` passes with `GOWORK=off` on main and that main matches origin/main.
