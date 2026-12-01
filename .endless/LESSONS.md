@@ -128,3 +128,7 @@ Planning E-2708 (go-dt version types), I wrote 'Under the trimmed rule' in an op
 ### [2026-12-01] Check a decision's status before citing it
 Planning E-2708, I cited ED-1678 (version constraints incubate in dtx) as if accepted and raised a conflict from it; it was rejected, and E-2707 had already moved VersionConstraint to go-versions. Run 'endless decision show ED-NNNN' before quoting a decision, since the show output states whether it is authoritative.
 - **Project**: go-dt
+
+### [2026-12-01] Validated go-dt types: accessors assume validity, absent is not invalid
+Planning E-2708, I recommended (int, ok bool) returns for Version.Major/Minor/Patch, arguing 0 hides 'invalid'. Mike corrected that I conflated two states: a dt type's value is validated by its Parse function (or hard-coded), so invalid text is handled at the parse error upstream (the parse-to-validated-type style he credits to Bill Kennedy, Ardan Labs). Plain zero for an absent position is fine; Numbers() distinguishes absent from 0. What does need care is making Parse reject anything the accessors cannot represent (e.g. numbers that overflow).
+- **Project**: go-dt
