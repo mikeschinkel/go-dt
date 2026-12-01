@@ -120,3 +120,7 @@ While planning E-2619 (Version, SemVer, VersionLabel), Mike added that comments 
 ### [2026-11-14] Give each go-dt example module a unique module path
 In go-dt, while adding examples/hook_adapters (E-2598), I named its module 'example' like examples/basic_usage. GOWORK=off builds passed, but 'just work' lists every go.mod in go.work, and Go refuses a workspace where a module path appears twice ('module example appears multiple times in workspace'), so just test-unit, lint and examples all failed. Name a new example module example/<dir> and run just work + just examples before committing.
 - **Project**: go-dt
+
+### [2026-12-01] Define a term before using it in a planning question
+Planning E-2708 (go-dt version types), I wrote 'Under the trimmed rule' in an options list; Mike had to ask what 'trimmed rule' meant. It was my own shorthand for the agreed subset in the task context. Use the user's words or define the term inline in the question, as the planning rules require.
+- **Project**: go-dt
