@@ -10,9 +10,9 @@ import (
 // such as "latest", "stable", "go1.22" or the Subversion revision "r1234".
 //
 // VersionLabel is the wider of the two version types: every Version converts
-// to a valid VersionLabel with a plain type conversion. A label has no order
-// and no parts; it is text checked only against the rules every version
-// type shares.
+// to a valid VersionLabel with a plain type conversion. A label has no
+// parts; it is text checked only against the rules every version type
+// shares.
 type VersionLabel string
 
 // ParseVersionLabelArgs holds the options for ParseVersionLabel. It has none

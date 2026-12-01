@@ -11,10 +11,8 @@ import (
 // "2.50.1 (Apple Git-155)" (git), "1.1.1w" (OpenSSL), "17.0.2+8" (Java) and
 // "2024.10" (calendar versioning) are all Versions.
 //
-// Version knows nothing of any one scheme's rules, and so has no order:
-// schemes disagree on whether "2.1" equals "2.1.0" and where a pre-release
-// sorts. Text without a leading number, such as "latest" or "r1234", is a
-// VersionLabel instead.
+// Version knows nothing of any one scheme's rules. Text without a leading
+// number, such as "latest" or "r1234", is a VersionLabel instead.
 //
 // Version reads its text in three positions, which its methods return:
 //   - the epoch: a number followed by ":" (Debian, RPM, pacman) or "!"

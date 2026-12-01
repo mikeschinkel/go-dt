@@ -780,7 +780,7 @@ tag := dt.Identifier("v1.2.3")
 #### Version Types
 
 Two types, checked only against rules every version scheme satisfies, so
-neither knows any one scheme's rules and neither has an order. Converting a
+neither knows any one scheme's rules. Converting a
 `Version` to a `VersionLabel` is a plain type conversion and always gives a
 valid value. Each `Parse*` function takes a pointer to an (as yet empty)
 `Args` struct, `nil` for the defaults, so adding an option never changes its
@@ -829,7 +829,7 @@ that breaks these rules is a `VersionLabel`, or a type of the caller's own.
 
 Any non-empty, valid UTF-8 text with no control characters and no surrounding
 whitespace, such as `latest`, `stable`, `go1.22` or the Subversion revision
-`r1234`. A label has no order and no parts.
+`r1234`. A label has no parts.
 
 **Key Methods:** `Validate()`, `Valid()`
 
