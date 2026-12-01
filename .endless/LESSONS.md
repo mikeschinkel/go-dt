@@ -124,3 +124,7 @@ In go-dt, while adding examples/hook_adapters (E-2598), I named its module 'exam
 ### [2026-12-01] Define a term before using it in a planning question
 Planning E-2708 (go-dt version types), I wrote 'Under the trimmed rule' in an options list; Mike had to ask what 'trimmed rule' meant. It was my own shorthand for the agreed subset in the task context. Use the user's words or define the term inline in the question, as the planning rules require.
 - **Project**: go-dt
+
+### [2026-12-01] Check a decision's status before citing it
+Planning E-2708, I cited ED-1678 (version constraints incubate in dtx) as if accepted and raised a conflict from it; it was rejected, and E-2707 had already moved VersionConstraint to go-versions. Run 'endless decision show ED-NNNN' before quoting a decision, since the show output states whether it is authoritative.
+- **Project**: go-dt
