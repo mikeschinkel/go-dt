@@ -132,3 +132,7 @@ Planning E-2708, I cited ED-1678 (version constraints incubate in dtx) as if acc
 ### [2026-12-01] Validated go-dt types: accessors assume validity, absent is not invalid
 Planning E-2708, I recommended (int, ok bool) returns for Version.Major/Minor/Patch, arguing 0 hides 'invalid'. Mike corrected that I conflated two states: a dt type's value is validated by its Parse function (or hard-coded), so invalid text is handled at the parse error upstream (the parse-to-validated-type style he credits to Bill Kennedy, Ardan Labs). Plain zero for an absent position is fine; Numbers() distinguishes absent from 0. What does need care is making Parse reject anything the accessors cannot represent (e.g. numbers that overflow).
 - **Project**: go-dt
+
+### [2026-12-02] Agent sessions cannot dispatch GitHub Actions workflows
+While releasing go-dt v0.8.0 (E-2718), gh workflow run release.yml failed with HTTP 403 'Resource not accessible by personal access token': the session's gh uses the fine-grained PAT in GITHUB_TOKEN, which lacks Actions write. The keyring login (repo scope) could dispatch, but the agent should not bypass the env token on its own. Hand Mike the exact dispatch command (env -u GITHUB_TOKEN gh workflow run ... via the ! prefix), then watch the run with gh run watch, which the PAT allows.
+- **Project**: go-dt
