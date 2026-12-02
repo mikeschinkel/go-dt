@@ -1,0 +1,133 @@
+{
+  "reportFormat": "CTRF",
+  "specVersion": "0.2.0",
+  "results": {
+    "tool": {
+      "name": "endless"
+    },
+    "summary": {
+      "tests": 14,
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "pending": 0,
+      "other": 0,
+      "start": 1796188380154,
+      "stop": 1796188382687
+    },
+    "tests": [
+      {
+        "name": "go.mod is tidy without go.work",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (appinfo)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (appinfo)"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (appinfo/test)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (appinfo/test)"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (dtglob)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (dtglob)"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (dtglob/test)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (dtglob/test)"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (dtx)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (dtx)"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (dtx/test)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (dtx/test)"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (examples/basic_usage)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (examples/basic_usage)"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (examples/hook_adapters)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (examples/hook_adapters)"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (test)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (test)"
+        }
+      },
+      {
+        "name": "P1: origin has tag v0.8.0 at a commit containing 3965d11eabc8",
+        "status": "passed",
+        "duration": 329,
+        "labels": {
+          "check": "P1: origin has tag v0.8.0 at a commit containing 3965d11eabc8"
+        }
+      },
+      {
+        "name": "P1: GitHub has a published release for v0.8.0",
+        "status": "passed",
+        "duration": 1857,
+        "labels": {
+          "check": "P1: GitHub has a published release for v0.8.0"
+        }
+      },
+      {
+        "name": "P2: the Go module proxy serves github.com/mikeschinkel/go-dt@v0.8.0",
+        "status": "passed",
+        "duration": 124,
+        "labels": {
+          "check": "P2: the Go module proxy serves github.com/mikeschinkel/go-dt@v0.8.0"
+        }
+      },
+      {
+        "name": "P3: no nested module tag points at v0.8.0's commit",
+        "status": "passed",
+        "duration": 221,
+        "labels": {
+          "check": "P3: no nested module tag points at v0.8.0's commit"
+        }
+      }
+    ]
+  }
+}
