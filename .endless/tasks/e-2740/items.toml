@@ -81,3 +81,8 @@ statement = "Does not tag or release go-dt; the release task does"
 id = "P19"
 kind = "deliverable"
 statement = "PathSegment's doc comment says why go-dt has no ParsePathSegment and points to dtx.ParseOSPathSegment"
+
+[[item]]
+id = "P20"
+kind = "deliverable"
+statement = "README's PathSegment section says go-dt has no ParsePathSegment and points to dtx.ParseOSPathSegment"
