@@ -172,3 +172,7 @@ While planning E-2740 (go-dt), I made 'an accepted decision records that path lo
 ### [2026-12-04] Don't call a hook slow from timings taken while the machine was under memory pressure or about to crash.
 During /doctor in go-dt I flagged 'endless-go hook claude' as a slow hook. Its UserPromptSubmit runs timed out at 53-289s and two SessionStart runs took 68s and 392s. Every sample came from the one day the Mac ran out of memory with many live Endless sessions and then kernel-panicked, so everything ran more than 10,000x slower than normal. Those timings measure the machine, not the hook. Rule: before blaming one component for slow timings, check whether all the samples come from a window of system-wide degradation (one day, a crash, memory pressure), and if so say the data is confounded instead of reaching a verdict.
 - **Project**: go-dt
+
+### [2026-12-04] Check current state before telling Mike a step of his is still pending.
+During /doctor in go-dt I gave Mike a script to apply the cleanup. In my next reply I said the cleanup was 'still waiting for you to run' it, without checking, and he had already run it. Rule: before saying a step the user owns is still outstanding, check the state it changes (here, the settings keys and the .bak files); if I can't check, ask instead of asserting.
+- **Project**: go-dt
