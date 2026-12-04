@@ -176,3 +176,7 @@ During /doctor in go-dt I flagged 'endless-go hook claude' as a slow hook. Its U
 ### [2026-12-04] Check current state before telling Mike a step of his is still pending.
 During /doctor in go-dt I gave Mike a script to apply the cleanup. In my next reply I said the cleanup was 'still waiting for you to run' it, without checking, and he had already run it. Rule: before saying a step the user owns is still outstanding, check the state it changes (here, the settings keys and the .bak files); if I can't check, ask instead of asserting.
 - **Project**: go-dt
+
+### [2026-12-04] Don't call something from Mike's claude.ai account 'from your organization' as if someone else controls it.
+During /doctor I called the slack-by-salesforce plugin 'synced from your organization' and treated it as outside Mike's control. Mike's organization is his single-member LLC: it is just him, so anything synced from that account is something he added himself. Rule: describe such items as synced from his claude.ai account, and point him to where he manages them there.
+- **Project**: go-dt
