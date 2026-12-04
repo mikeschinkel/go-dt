@@ -136,3 +136,7 @@ Planning E-2708, I recommended (int, ok bool) returns for Version.Major/Minor/Pa
 ### [2026-12-02] Agent sessions cannot dispatch GitHub Actions workflows
 While releasing go-dt v0.8.0 (E-2718), gh workflow run release.yml failed with HTTP 403 'Resource not accessible by personal access token': the session's gh uses the fine-grained PAT in GITHUB_TOKEN, which lacks Actions write. The keyring login (repo scope) could dispatch, but the agent should not bypass the env token on its own. Hand Mike the exact dispatch command (env -u GITHUB_TOKEN gh workflow run ... via the ! prefix), then watch the run with gh run watch, which the PAT allows.
 - **Project**: go-dt
+
+### [2026-12-04] Commit dates don't show when work happened in go-pkgs' 2025 history
+While planning E-2740 (restore go-dt APIs dropped in 7e9f6fb), I argued that Escapes() couldn't have replaced HasDotDotPrefix because Escapes was committed 13 days after the removal. Mike pointed out that he committed irregularly then and had no good commit workflow, so work from that period may have been written long before or after its commit date. Don't use the order of commits in that period to settle which change caused which; say the history can't settle it.
+- **Project**: go-dt
