@@ -6,6 +6,13 @@ import (
 	"strings"
 )
 
+// PathSegment is a single component of a filesystem path.
+//
+// go-dt deliberately has no ParsePathSegment. Which names a filesystem accepts
+// depends on the filesystem, not only the OS, so any rules go-dt chose would be
+// approximate, and after v1 a parser's rules can be loosened but not tightened
+// without breaking callers. To validate a segment for the current OS, use
+// dtx.ParseOSPathSegment in github.com/mikeschinkel/go-dt/dtx.
 type PathSegment string
 
 func (ps PathSegment) Contains(part any) bool {
