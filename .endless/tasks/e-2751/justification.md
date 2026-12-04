@@ -1,0 +1,1 @@
+The definitions come from reading every use of each type across go-dt and several other repos, and Mike must review them before anything is written down. A docs task can't start until they are settled (Mike asked for research followed by docs, 2026-12-04).
