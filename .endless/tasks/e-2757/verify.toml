@@ -1,0 +1,45 @@
+# Verification suite for E-2757 — fix DirPathScanner's error panic and
+# EntryPath.Expand's handling of paths starting with "..".
+# DO NOT EDIT unless you ARE E-2757. See .endless/tasks/CLAUDE.md.
+schema = 1
+task   = "E-2757"
+
+# This task's own tests first, as a fail-fast check: the Expand tests live in
+# the root test module, the scanner tests in dtx/test.
+[[check]]
+name   = "test module tests, including the Expand .. tests"
+runner = "gotest"
+dir    = "test"
+paths  = ["./..."]
+
+[[check]]
+name   = "dtx/test tests, including the scanner walk-error tests"
+runner = "gotest"
+dir    = "dtx/test"
+paths  = ["./..."]
+
+[[check]]
+name   = "the scanner walk-error tests ran rather than skipped"
+sh     = "cd dtx/test && go test -count=1 -v -run 'TestDirPathScannerContinueOnErr' ./... 2>&1 | grep -c -- '--- PASS: TestDirPathScannerContinueOnErr'"
+equals = "2"
+
+[[check]]
+name   = "root module tests"
+runner = "gotest"
+paths  = ["./..."]
+
+[[check]]
+name   = "dtx tests"
+runner = "gotest"
+dir    = "dtx"
+paths  = ["./..."]
+
+[[check]]
+name   = "dtx builds and vets with GOWORK=off, against the go-dt it requires"
+sh     = "cd dtx && GOWORK=off go build -o /dev/null ./... && GOWORK=off go vet ./... && echo ok"
+equals = "ok"
+
+[[check]]
+name   = "just lint reports 0 issues in every module"
+sh     = "GOWORK=off just lint 2>&1 | grep -c '^0 issues\\.$'"
+equals = "10"

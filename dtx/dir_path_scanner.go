@@ -23,8 +23,22 @@ const (
 type SkipEntryFunc func(dt.DirPath, *dt.DirEntry) bool
 type ParseEntryFunc func(dt.EntryPath, dt.DirPath, dt.DirEntry) dt.EntryPath
 
+// DirPathScanner walks DirPath and collects, writes, or both, the entries it
+// matches, as MatchBehavior says.
+//
+// A walk error is an entry the walk could not read, such as a directory
+// without read permission. ContinueOnErr decides what Scan does with one:
+//
+//   - false (the zero value): Scan stops at the first walk error and returns
+//     it, without writing it to Writer or Logger. Entries matched before it
+//     are returned with it.
+//   - true: Scan writes each walk error to Writer and Logger, when they are
+//     set, and keeps walking. It returns every entry it matched plus all the
+//     walk errors combined into one error, or a nil error when there were none.
 type DirPathScanner struct {
-	DirPath                dt.DirPath
+	DirPath dt.DirPath
+	// ContinueOnErr makes Scan report walk errors and keep walking, instead
+	// of stopping at the first one; see DirPathScanner.
 	ContinueOnErr          bool
 	IncludeNonRegularFiles bool
 	Logger                 *slog.Logger
@@ -54,6 +68,7 @@ func NewDirPathScanner(dp dt.DirPath, args DirPathScannerArgs) *DirPathScanner {
 		DirPath:                dp,
 		ContinueOnErr:          args.ContinueOnErr,
 		IncludeNonRegularFiles: args.IncludeNonRegularFiles,
+		Logger:                 args.Logger,
 		Writer:                 args.Writer,
 		SkipPaths:              args.SkipPaths,
 		SkipDirFunc:            args.SkipDirFunc,
@@ -106,22 +121,31 @@ end:
 	return entries, err
 }
 
-// scanDir recursively scans a directory for go.mod files
+// scanDir recursively scans root for the entries the scanner matches. It
+// handles each walk error as ContinueOnErr says: it returns the first one
+// when ContinueOnErr is false, and otherwise reports each one and returns
+// them all, combined, after the walk.
 func (ds *DirPathScanner) scanDir(root dt.DirPath) (entries []dt.EntryPath, err error) {
-	var de dt.DirEntry
+	var walkErrs []error
 
 	skipDirs := ds.mapSkipDirs()
-	for de, err = range root.Walk() {
-		if err != nil {
-			// Permission denied and similar errors are non-fatal by default
-			// Write to stderr unless --silence-errors is set
+	for de, walkErr := range root.Walk() {
+		if walkErr != nil {
+			// A walk error comes with an entry that has no fs.DirEntry, so
+			// de.DirPath() would panic; EntryPath() needs only Root and Rel.
+			ep := de.EntryPath()
+			walkErr = WithErr(walkErr, "entry_path", ep)
+			if !ds.ContinueOnErr {
+				err = walkErr
+				goto end
+			}
 			if ds.Writer != nil {
-				ds.Writer.Errorf("Error accessing path %s; %v", de.DirPath(), err)
+				ds.Writer.Errorf("Error accessing path %s; %v", ep, walkErr)
 			}
 			if ds.Logger != nil {
-				ds.Logger.Warn("Error accessing path", "dir_path", de.DirPath(), "error", err)
+				ds.Logger.Warn("Error accessing path", "entry_path", ep, "error", walkErr)
 			}
-			// Continue scanning other paths
+			walkErrs = append(walkErrs, walkErr)
 			continue
 		}
 
@@ -169,6 +193,10 @@ func (ds *DirPathScanner) scanDir(root dt.DirPath) (entries []dt.EntryPath, err 
 			}
 		}
 	}
+	if len(walkErrs) > 0 {
+		err = dt.CombineErrs(walkErrs)
+	}
+end:
 	return entries, err
 }
 

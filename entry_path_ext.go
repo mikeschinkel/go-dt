@@ -166,11 +166,6 @@ func (ep EntryPath) Expand() (out EntryPath, err error) {
 		out, err = EntryPath(s).Clean().Abs()
 		goto end
 
-	case s[:2] == "..":
-		// We are a parent path, just return it
-		out, err = EntryPath(filepath.Dir(s)).Clean().Abs()
-		goto end
-
 	case s[:2] == "~/":
 		// We start with ~/ so we are a tilde path; works on Windows or Linux/macOS
 		if runtime.GOOS == "windows" {
