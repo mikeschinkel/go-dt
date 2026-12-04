@@ -7,7 +7,6 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
-	"strings"
 )
 
 // EntryStatusFlags controls optional classification behavior.
@@ -112,11 +111,14 @@ end:
 	return ep
 }
 
-// HasDotDotPrefix reports whether p, interpreted as a relative path,
-// starts with a ".." segment (e.g. ".." or "../foo" or "..\foo").
-// It does NOT treat names like "..foo" as having a dot-dot prefix.
-func (ep EntryPath) HasDotDotPrefix() bool {
-	return ep == ".." || strings.HasPrefix(string(ep), ".."+string(os.PathSeparator))
+// IsLocal reports whether ep, judged lexically, stays within the directory it
+// is evaluated in, as filepath.IsLocal defines it: ep is not empty, not
+// absolute, does not lead outside that directory once cleaned (so "a/../.."
+// and "./../x" are not local while "a/../b" is), and on Windows is not a
+// reserved device name such as NUL. It never touches the filesystem, so it
+// does not follow symlinks.
+func (ep EntryPath) IsLocal() bool {
+	return filepath.IsLocal(string(ep))
 }
 
 func (ep EntryPath) Expand() (out EntryPath, err error) {

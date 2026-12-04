@@ -47,8 +47,10 @@ end:
 	return exists, err
 }
 
-func (dp DirPath) HasDotDotPrefix() bool {
-	return EntryPath(dp).HasDotDotPrefix()
+// IsLocal reports whether dp stays within the directory it is evaluated in;
+// see EntryPath.IsLocal. An absolute DirPath is never local.
+func (dp DirPath) IsLocal() bool {
+	return filepath.IsLocal(string(dp))
 }
 
 // Walk walks the filesystem rooted at d using d.DirFS() and yields all entries

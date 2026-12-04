@@ -37,6 +37,12 @@ func (fp RelFilepath) Base() Filename {
 	return Filename(filepath.Base(string(fp)))
 }
 
+// IsLocal reports whether fp stays within the directory it is evaluated in;
+// see EntryPath.IsLocal.
+func (fp RelFilepath) IsLocal() bool {
+	return filepath.IsLocal(string(fp))
+}
+
 func (fp RelFilepath) ValidPath() bool {
 	return fs.ValidPath(string(fp))
 }

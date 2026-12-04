@@ -2,6 +2,7 @@ package dt
 
 import (
 	"os"
+	"path/filepath"
 )
 
 // Status classifies the filesystem entry referred to by fp.
@@ -124,8 +125,10 @@ end:
 	return err
 }
 
-func (fp Filepath) HasDotDotPrefix() bool {
-	return EntryPath(fp).HasDotDotPrefix()
+// IsLocal reports whether fp stays within the directory it is evaluated in;
+// see EntryPath.IsLocal. An absolute Filepath is never local.
+func (fp Filepath) IsLocal() bool {
+	return filepath.IsLocal(string(fp))
 }
 
 func (fp Filepath) Expand() (_ Filepath, err error) {

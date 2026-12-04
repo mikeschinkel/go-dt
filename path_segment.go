@@ -12,8 +12,10 @@ func (ps PathSegment) Contains(part any) bool {
 	return EntryPath(ps).Contains(part)
 }
 
-func (ps PathSegment) HasDotDotPrefix() bool {
-	return EntryPath(ps).HasDotDotPrefix()
+// IsLocal reports whether ps stays within the directory it is evaluated in;
+// see EntryPath.IsLocal.
+func (ps PathSegment) IsLocal() bool {
+	return filepath.IsLocal(string(ps))
 }
 
 func (ps PathSegment) Exists() (exists bool, err error) {

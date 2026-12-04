@@ -10,6 +10,26 @@ import (
 type PathSegments string
 type RelDirPath = PathSegments
 
+// Base returns the last segment of pss, as filepath.Base does: trailing
+// separators are dropped first, an empty pss yields ".", and a pss of only
+// separators yields a single separator.
+func (pss PathSegments) Base() PathSegment {
+	return PathSegment(filepath.Base(string(pss)))
+}
+
+// CanWrite reports whether a file can be created at pss, as CanWrite does for
+// an EntryPath. A relative pss is resolved against the current working
+// directory.
+func (pss PathSegments) CanWrite() (bool, error) {
+	return CanWrite(EntryPath(pss))
+}
+
+// IsLocal reports whether pss stays within the directory it is evaluated in;
+// see EntryPath.IsLocal.
+func (pss PathSegments) IsLocal() bool {
+	return filepath.IsLocal(string(pss))
+}
+
 // Split returns all segments of the path separated by the OS separator as a slice of PathSegment.
 func (pss PathSegments) Split() []PathSegment {
 	return SplitSegments[PathSegment](string(pss), string(filepath.Separator))
@@ -95,19 +115,6 @@ func (pss PathSegments) Normalize() PathSegments {
 
 func (pss PathSegments) Contains(part any) bool {
 	return EntryPath(pss).Contains(part)
-}
-
-func (pss PathSegments) Escapes() (escapes bool) {
-	if pss.HasPrefix(ParentPath()) {
-		escapes = true
-		goto end
-	}
-	if pss == ".." {
-		escapes = true
-		goto end
-	}
-end:
-	return escapes
 }
 
 func (pss PathSegments) ErrKV() ErrKV {

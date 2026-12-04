@@ -27,7 +27,3 @@ end:
 func (us URLSegment) Contains[S urlPathPart](substr S) bool {
 	return strings.Contains(string(us), string(substr))
 }
-
-func (ps URLSegment) HasDotDotPrefix() bool {
-	return EntryPath(ps).HasDotDotPrefix()
-}

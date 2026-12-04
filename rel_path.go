@@ -18,6 +18,12 @@ func (rp RelPath) Base() PathSegment {
 	return PathSegment(filepath.Base(string(rp)))
 }
 
+// IsLocal reports whether rp stays within the directory it is evaluated in;
+// see EntryPath.IsLocal.
+func (rp RelPath) IsLocal() bool {
+	return filepath.IsLocal(string(rp))
+}
+
 func (rp RelPath) Stat(fileSys ...fs.FS) (fs.FileInfo, error) {
 	if len(fileSys) == 0 {
 		return os.Stat(string(rp))

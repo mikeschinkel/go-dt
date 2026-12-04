@@ -1,0 +1,68 @@
+# Verification suite for E-2740 — settle go-dt's dropped PathSegments APIs:
+# restore PathSegments.Base and CanWrite, replace HasDotDotPrefix and Escapes
+# with IsLocal, and leave ParsePathSegment out.
+# DO NOT EDIT unless you ARE E-2740. See .endless/tasks/CLAUDE.md.
+#
+# Every check sees go-dt as CI and a consumer do: without the worktree's go.work.
+schema = 1
+task   = "E-2740"
+
+[env]
+GOWORK = "off"
+
+[[check]]
+name   = "P1-P3: IsLocal, PathSegments.Base and PathSegments.CanWrite tests in the test module"
+runner = "gotest"
+dir    = "test"
+tests  = ["TestIsLocal", "TestPathSegments_Base", "TestPathSegments_CanWrite"]
+paths  = ["."]
+
+[[check]]
+name   = "root module tests"
+runner = "gotest"
+paths  = ["./..."]
+
+[[check]]
+name   = "test module tests"
+runner = "gotest"
+dir    = "test"
+paths  = ["./..."]
+
+[[check]]
+name = "P9: go build and go vet pass in the root and test modules"
+sh   = "go build -o /dev/null ./... && go vet ./... && cd test && go vet ./..."
+
+[[check]]
+name     = "P1: PathSegments.Base returns a PathSegment"
+sh       = "go doc . PathSegments.Base"
+contains = "func (pss PathSegments) Base() PathSegment"
+
+[[check]]
+name     = "P2: PathSegments.CanWrite documents that a relative value resolves against the working directory"
+sh       = "go doc . PathSegments.CanWrite"
+contains = "resolved against the current working\n    directory"
+
+[[check]]
+name   = "P3: each of the seven filesystem path types has IsLocal() bool"
+sh     = "for t in PathSegment PathSegments RelPath RelFilepath EntryPath DirPath Filepath; do go doc . $t.IsLocal | grep -q \"IsLocal() bool\" || echo \"missing: $t\"; done"
+equals = ""
+
+[[check]]
+name   = "P4, P5: no HasDotDotPrefix or Escapes method remains in any root-module Go file"
+sh     = "grep -rnE 'func \\([a-z]+ [A-Za-z]+\\) (HasDotDotPrefix|Escapes)\\(' --include='*.go' --exclude-dir=.endless . || true"
+equals = ""
+
+[[check]]
+name   = "P13: ParsePathSegment is not restored"
+sh     = "grep -rn 'func ParsePathSegment(' --include='*.go' --exclude-dir=.endless . || true"
+equals = ""
+
+[[check]]
+name     = "P10: go-fsfix's replacement call, !rel.IsLocal() on DirPath.Rel's result, compiles against this go-dt"
+sh       = "d=$(mktemp -d) && mkdir -p \"$d/m\" && printf 'module example.com/m\\n\\ngo 1.27.0\\n\\nrequire github.com/mikeschinkel/go-dt v0.0.0\\n\\nreplace github.com/mikeschinkel/go-dt => %s\\n' \"$PWD\" > \"$d/m/go.mod\" && printf 'package m\\n\\nimport \"github.com/mikeschinkel/go-dt\"\\n\\nfunc Escapes(a, b dt.DirPath) (bool, error) {\\n\\trel, err := a.Rel(b)\\n\\treturn !rel.IsLocal(), err\\n}\\n' > \"$d/m/m.go\" && cp go.sum \"$d/m/\" && cd \"$d/m\" && go vet . && echo compiled"
+contains = "compiled"
+
+[[check]]
+name         = "P6: README documents IsLocal and PathSegments.Base and CanWrite, drops HasDotDotPrefix, and gives CanWrite an EntryPath"
+sh           = "grep -c -e '`IsLocal()`' -e '`Base()` — Last segment as `PathSegment`' -e '`CanWrite()` — Whether a file can be created there' -e 'func CanWrite(path dt.EntryPath)' README.md; grep -n 'HasDotDotPrefix' README.md || true"
+equals       = "5"

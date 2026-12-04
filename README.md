@@ -600,7 +600,7 @@ Generic filesystem entry path that can represent either a file or directory. Use
 - `Join(elems ...any)` — Join path components
 - `HasSuffix(suffix)`, `Contains(substr)` — String operations
 - `EnsureTrailSep()` — Ensure trailing separator
-- `HasDotDotPrefix()` — Check for `..` prefix
+- `IsLocal()` — Whether the path stays within the directory it is evaluated in, per `filepath.IsLocal` (false for empty, absolute, or anything that leads outside it once cleaned, such as `a/../..`). `PathSegment`, `PathSegments`, `RelPath`, `RelFilepath`, `DirPath` and `Filepath` have it too
 
 **Type Checking Pattern:**
 ```go
@@ -681,6 +681,9 @@ Represents a filesystem path as a string with segment operations.
 - `Slice(start, end)` — Get segment slice (supports `end == -1` for "to last")
 - `SliceScalar(start, end)` — Get joined substring of segments without intermediate allocations
 - `LastIndex(sep)` — Find last occurrence of separator
+- `Base()` — Last segment as `PathSegment`
+- `CanWrite()` — Whether a file can be created there (a relative value resolves against the working directory)
+- `IsLocal()` — Whether it stays within the directory it is evaluated in; use `!pss.IsLocal()` to detect a path that leads outside it
 
 **Example:**
 ```go
@@ -1379,7 +1382,7 @@ end:
 ### File Status Checking
 
 ```go
-func CanWrite(path dt.Filepath) (bool, error)
+func CanWrite(path dt.EntryPath) (bool, error)
 func Stat(path dt.EntryPath) (os.FileInfo, error)
 func StatFile(path dt.Filepath) (os.FileInfo, error)
 func StatDir(path dt.DirPath) (os.FileInfo, error)
@@ -1415,7 +1418,7 @@ func checkFileAccess(filePath dt.Filepath) (err error) {
     var info os.FileInfo
     var canWrite bool
 
-    canWrite, err = dt.CanWrite(filePath)
+    canWrite, err = dt.CanWrite(dt.EntryPath(filePath))
     if err != nil {
         goto end
     }

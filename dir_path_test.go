@@ -340,25 +340,6 @@ func TestDirPath_EnsureTrailSep(t *testing.T) {
 	}
 }
 
-func TestDirPath_HasDotDotPrefix(t *testing.T) {
-	tests := []struct {
-		name string
-		dp   dt.DirPath
-		want bool
-	}{
-		{name: "dotdot", dp: "..", want: true},
-		{name: "dotdot segment", dp: dt.DirPath(".."+string(os.PathSeparator)) + "a", want: true},
-		{name: "not segment", dp: "..foo", want: false},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			if got := tt.dp.HasDotDotPrefix(); got != tt.want {
-				t.Fatalf("HasDotDotPrefix() = %v, want %v", got, tt.want)
-			}
-		})
-	}
-}
-
 func TestDirPath_ToLower(t *testing.T) {
 	tests := []struct {
 		name string
