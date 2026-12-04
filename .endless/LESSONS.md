@@ -168,3 +168,7 @@ While planning E-2743's numbered URL.Join methods, I proposed that u.Join3(a, b)
 ### [2026-12-04] Don't plan an Endless decision for what code and docs already record
 While planning E-2740 (go-dt), I made 'an accepted decision records that path locality is asked with IsLocal and go-dt has no HasDotDotPrefix or Escapes' a plan item. Mike said that reads like README, code-comment or task documentation, not an architectural decision. An API's shape lives in its doc comments and README, the reasons in the task's analysis, and a removal's replacement in the release notes. Before proposing a decision, apply the three tests in endless guide decisions and ask whether any of those places already holds it.
 - **Project**: go-dt
+
+### [2026-12-04] Don't call a hook slow from timings taken while the machine was under memory pressure or about to crash.
+During /doctor in go-dt I flagged 'endless-go hook claude' as a slow hook. Its UserPromptSubmit runs timed out at 53-289s and two SessionStart runs took 68s and 392s. Every sample came from the one day the Mac ran out of memory with many live Endless sessions and then kernel-panicked, so everything ran more than 10,000x slower than normal. Those timings measure the machine, not the hook. Rule: before blaming one component for slow timings, check whether all the samples come from a window of system-wide degradation (one day, a crash, memory pressure), and if so say the data is confounded instead of reaching a verdict.
+- **Project**: go-dt
