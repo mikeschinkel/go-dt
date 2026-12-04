@@ -3,93 +3,93 @@
 #   endless task update E-2757 --items-file <copy>
 
 [[item]]
-id = "P1"
+id = "P19"
 kind = "deliverable"
 statement = "DirPathScanner.Scan no longer panics when a walk error arrives while a Writer or Logger is set"
 verify = "go test ./... in dtx/test, scanner test with an unreadable directory"
 
 [[item]]
-id = "P2"
+id = "P20"
 kind = "deliverable"
 statement = "A reported walk error names the path of the entry that failed, taken from DirEntry.EntryPath()"
 
 [[item]]
-id = "P3"
+id = "P21"
 kind = "deliverable"
 statement = "With ContinueOnErr false, Scan stops at the first walk error and returns it, wrapped with the failing path, without writing it to the Writer or Logger"
 
 [[item]]
-id = "P4"
+id = "P22"
 kind = "deliverable"
 statement = "With ContinueOnErr true, Scan reports each walk error to the Writer and Logger, keeps walking, and returns the collected entries plus all walk errors combined"
 
 [[item]]
-id = "P5"
+id = "P23"
 kind = "deliverable"
 statement = "Scan returns a nil error when no walk error occurred, whatever error was last seen by the loop"
 
 [[item]]
-id = "P6"
+id = "P24"
 kind = "deliverable"
 statement = "NewDirPathScanner copies args.Logger into the scanner"
 
 [[item]]
-id = "P7"
+id = "P25"
 kind = "deliverable"
 statement = "DirPathScanner and ContinueOnErr have doc comments describing both modes and what Scan returns in each"
 
 [[item]]
-id = "P8"
+id = "P26"
 kind = "deliverable"
 statement = "EntryPath.Expand resolves paths starting with .. (.., ../foo, ../../a/b, ..foo, and ..\\foo on Windows) to the absolute form of the whole path"
 verify = "go test ./... in test, table-driven Expand test"
 
 [[item]]
-id = "P9"
+id = "P27"
 kind = "deliverable"
 statement = "DirPath.Expand, Filepath.Expand and DirPath.Normalize get the fixed .. behavior through EntryPath.Expand"
 
 [[item]]
-id = "P10"
+id = "P28"
 kind = "deliverable"
 statement = "The scanner tests live in dtx/test and the Expand tests in test, as external tests of the exported API"
 
 [[item]]
-id = "P11"
+id = "P29"
 kind = "deliverable"
 statement = "The scanner tests that need an unreadable directory skip on Windows and when running as root"
 
 [[item]]
-id = "P12"
+id = "P30"
 kind = "deliverable"
 statement = "Each new test fails before its fix and passes after it"
 
 [[item]]
-id = "P13"
+id = "P31"
 kind = "deliverable"
 statement = "go-dt meets the go-pkgs baseline (Go 1.27, golangci-lint v2.15.0 or later, Release pathspec excludes .endless, /bin/ and Endless per-checkout files gitignored)"
 
 [[item]]
-id = "P14"
+id = "P32"
 kind = "deliverable"
 statement = "just test and just lint pass"
 
 [[item]]
-id = "P15"
+id = "P33"
 kind = "exclusion"
 statement = "DirEntry.DirPath() keeps panicking on non-directory entries; its contract does not change"
 
 [[item]]
-id = "P16"
+id = "P34"
 kind = "exclusion"
 statement = "No exported way to give DirPathScanner an fs.FS is added"
 
 [[item]]
-id = "P17"
+id = "P35"
 kind = "exclusion"
 statement = "Updating gomion for the new ContinueOnErr behavior is not part of this task"
 
 [[item]]
-id = "P18"
+id = "P36"
 kind = "exclusion"
 statement = "The in-package test files that E-2562 is moving are not edited"
