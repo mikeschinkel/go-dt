@@ -81,3 +81,8 @@ statement = "Does not change or release the dtx, appinfo or dtglob modules"
 id = "P17"
 kind = "exclusion"
 statement = "Does not change go-fsfix or gomion"
+
+[[item]]
+id = "P18"
+kind = "exclusion"
+statement = "Does not tag or release go-dt; the release task does"
