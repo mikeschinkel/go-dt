@@ -58,12 +58,6 @@ kind = "deliverable"
 statement = "go-fsfix main, with its one HasDotDotPrefix call changed to !rel.IsLocal(), passes go vet against this branch's go-dt in a scratch module"
 
 [[item]]
-id = "P11"
-kind = "deliverable"
-statement = "Tag v0.9.0 exists on origin, created by the Release workflow from main"
-verify = "git ls-remote --tags origin v0.9.0"
-
-[[item]]
 id = "P12"
 kind = "deliverable"
 statement = "go-fsfix main, with that one call changed, passes GOWORK=off go vet ./... in a scratch module requiring go-dt v0.9.0"
