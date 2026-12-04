@@ -10,7 +10,7 @@ Commit 7e9f6fb split the old `PathSegments`, documented as "one or more path seg
 
 ## Version
 
-Removing `Escapes` and `HasDotDotPrefix` breaks the public API, so the release is v0.9.0. go-dt's pre-v1 practice is a patch bump unless something breaks.
+Removing `Escapes` and `HasDotDotPrefix` breaks the public API, so the release is v0.9.0 (go-dt's pre-v1 practice is a patch bump unless something breaks). E-2743's URL changes break the API too. Mike chose one v0.9.0 carrying both, made by the release task E-2747, rather than separate releases, and said a work task should not tag a release itself.
 
 ## Consequences
 
