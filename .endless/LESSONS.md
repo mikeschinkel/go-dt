@@ -156,3 +156,7 @@ While planning E-2743 (URL.JoinPath shape), I recommended a variadic generic met
 ### [2026-12-04] Don't argue for decoupling tasks to unblock work sooner
 While planning E-2740 (go-dt), E-2743 also turned out to break go-dt's API. I recommended separate releases (v0.9.0 then v0.10.0) so gomion would be unblocked sooner, arguing that minor bumps cost little before v1. Mike chose one release carrying both, and said I constantly pick wrong when I argue for decoupling tasks. When tasks touch the same release or the same code, don't recommend splitting them apart for speed; recommend coupling them, and present decoupling only as an option with its real costs.
 - **Project**: go-dt
+
+### [2026-12-04] File a release task rather than tag inside a work task
+While planning E-2740 (restore go-dt APIs), the brief and my plan had the work task itself dispatch the Release workflow and tag v0.9.0. Mike said E-2740 should never have been specified to tag a release: Endless has 'release' tasks for exactly that, so a work task files (or joins) a release task instead. Plan work tasks to end at landing, and put tagging in a release task that the work tasks block.
+- **Project**: go-dt
