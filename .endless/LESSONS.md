@@ -180,3 +180,7 @@ During /doctor in go-dt I gave Mike a script to apply the cleanup. In my next re
 ### [2026-12-04] Don't call something from Mike's claude.ai account 'from your organization' as if someone else controls it.
 During /doctor I called the slack-by-salesforce plugin 'synced from your organization' and treated it as outside Mike's control. Mike's organization is his single-member LLC: it is just him, so anything synced from that account is something he added himself. Rule: describe such items as synced from his claude.ai account, and point him to where he manages them there.
 - **Project**: go-dt
+
+### [2026-12-04] Methods taking any are in scope when converting go-dt generics
+While planning E-2750 (convert go-dt's generic functions to generic methods), I listed the methods that take `any` (DirPath.Contains(part any), the Join(...any) methods) as out of scope because the brief named generic functions. Mike said they should not be out of scope: replacing an `any` parameter with a type-parameter constraint is the same conversion, giving compile-time type checks, so it belongs in the same task. This is about E-2750's scope; I have not asked whether it generalizes to other tasks.
+- **Project**: go-dt
