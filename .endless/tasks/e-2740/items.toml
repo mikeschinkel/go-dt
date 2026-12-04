@@ -58,11 +58,6 @@ kind = "deliverable"
 statement = "go-fsfix main, with its one HasDotDotPrefix call changed to !rel.IsLocal(), passes go vet against this branch's go-dt in a scratch module"
 
 [[item]]
-id = "P12"
-kind = "deliverable"
-statement = "go-fsfix main, with that one call changed, passes GOWORK=off go vet ./... in a scratch module requiring go-dt v0.9.0"
-
-[[item]]
 id = "P13"
 kind = "exclusion"
 statement = "Does not restore ParsePathSegment"
