@@ -144,3 +144,7 @@ While planning E-2740 (restore go-dt APIs dropped in 7e9f6fb), I argued that Esc
 ### [2026-12-04] go-dt's DirPath, Filepath and EntryPath may be relative
 While planning E-2740, I dismissed adding a method to DirPath, Filepath and EntryPath because those types are 'usually absolute'. Mike pointed to their doc comments: Filepath is 'an absolute or relative filepath', DirPath 'an absolute or relative filesystem directory path', and EntryPath can be either. Read a go-dt type's doc comment before arguing from what values it usually holds; judge a method by every value the type allows.
 - **Project**: go-dt
+
+### [2026-12-04] go-dt methods take go-dt types, not string
+While planning E-2743 (URLSegment.Contains), I proposed Contains(substr string) bool so the compiler would catch wrong types instead of a runtime panic from an 'any' type switch. Mike rejected it: requiring callers to write u1.Contains(string(u2)) instead of u1.Contains(u2) is the exact problem that motivated go-dt. For go-dt's own types, look for a signature that accepts the domain types directly (e.g. a generic method with a ~string constraint) rather than falling back to string parameters.
+- **Project**: go-dt
