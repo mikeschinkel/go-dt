@@ -38,11 +38,6 @@ kind = "deliverable"
 statement = "README documents IsLocal, lists PathSegments.Base and CanWrite, no longer mentions HasDotDotPrefix, and gives CanWrite's parameter type as dt.EntryPath"
 
 [[item]]
-id = "P7"
-kind = "deliverable"
-statement = "An accepted Endless decision in go-dt records that path locality is asked with IsLocal and that go-dt has no HasDotDotPrefix or Escapes"
-
-[[item]]
 id = "P8"
 kind = "deliverable"
 statement = "An accepted Endless decision in go-dt records that go-dt omits ParsePathSegment, and why"
