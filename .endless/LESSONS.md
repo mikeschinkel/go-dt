@@ -160,3 +160,7 @@ While planning E-2740 (go-dt), E-2743 also turned out to break go-dt's API. I re
 ### [2026-12-04] File a release task rather than tag inside a work task
 While planning E-2740 (restore go-dt APIs), the brief and my plan had the work task itself dispatch the Release workflow and tag v0.9.0. Mike said E-2740 should never have been specified to tag a release: Endless has 'release' tasks for exactly that, so a work task files (or joins) a release task instead. Plan work tasks to end at landing, and put tagging in a release task that the work tasks block.
 - **Project**: go-dt
+
+### [2026-12-04] Number variadic-style methods by arguments passed, not by internal parts
+While planning E-2743's numbered URL.Join methods, I proposed that u.Join3(a, b) count the receiver as a part, so that it lined up with the function URLJoin3(u, a, b). Mike rejected it: callers would have to think about how the method works inside rather than how many arguments they pass. The number in a method name counts the arguments: u.Join(a, b), u.Join3(a, b, c), u.Join4(a, b, c, d), u.Join5(a, b, c, d, e).
+- **Project**: go-dt
