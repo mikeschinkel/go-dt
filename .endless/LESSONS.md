@@ -152,3 +152,7 @@ While planning E-2743 (URLSegment.Contains), I proposed Contains(substr string) 
 ### [2026-12-04] Don't claim how often something happens without evidence
 While planning E-2743 (URL.JoinPath shape), I recommended a variadic generic method because 'mixing two different typed variables in one join is rare' and stated it without evidence. Mike called it a Hitchens's razor violation: his experience says mixing types in a join is common, which is exactly why go-dt has numbered *Join funcs with independent type parameters. Before weighing an option on how often a usage happens, cite evidence (call sites, the reason the existing API exists) or say the frequency is unknown.
 - **Project**: go-dt
+
+### [2026-12-04] Don't argue for decoupling tasks to unblock work sooner
+While planning E-2740 (go-dt), E-2743 also turned out to break go-dt's API. I recommended separate releases (v0.9.0 then v0.10.0) so gomion would be unblocked sooner, arguing that minor bumps cost little before v1. Mike chose one release carrying both, and said I constantly pick wrong when I argue for decoupling tasks. When tasks touch the same release or the same code, don't recommend splitting them apart for speed; recommend coupling them, and present decoupling only as an option with its real costs.
+- **Project**: go-dt
