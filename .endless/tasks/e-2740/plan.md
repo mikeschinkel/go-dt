@@ -1,4 +1,4 @@
-# E-2740 plan: restore PathSegments.Base and CanWrite, replace dot-dot checks with IsLocal, tag go-dt v0.9.0
+# E-2740 plan: restore PathSegments.Base and CanWrite, replace dot-dot checks with IsLocal
 
 ## Approach
 
@@ -42,10 +42,10 @@ Record two Endless decisions in go-dt, both Mike's from planning on 2026-12-04:
 1. Path locality is asked with `IsLocal()` (`filepath.IsLocal`'s contract), and go-dt has no `HasDotDotPrefix` or `Escapes`.
 2. go-dt omits `ParsePathSegment`. Nothing called it or needed it, and after v1 a parser's rules can only be loosened without breaking callers. `dtx.ParseOSPathSegment` serves callers who need one.
 
-### Verify, land, release
+### Verify and land
 
 1. `just ensure-valid` passes in the worktree (tidy, tests in every module, golangci-lint v2.15.0, vet, examples).
-2. Compatibility check, before tagging: in a scratch module outside the repo, take go-fsfix main, change its one `dt.EntryPath(rel).HasDotDotPrefix()` call to `!rel.IsLocal()`, point it at this worktree's go-dt through a `go.work`, and run `go vet ./...`.
+2. Compatibility check: in a scratch module outside the repo, take go-fsfix main, change its one `dt.EntryPath(rel).HasDotDotPrefix()` call to `!rel.IsLocal()`, point it at this worktree's go-dt through a `go.work`, and run `go vet ./...`.
 3. Mike lands the branch.
-4. Mike dispatches the Release workflow from main for module `root`, version `v0.9.0`. Agent sessions get a 403 from `gh workflow run`, so I hand him the exact `env -u GITHUB_TOKEN gh workflow run release.yml …` command, then watch the run with `gh run watch`.
-5. Repeat step 2 with `GOWORK=off` and go-dt required at `v0.9.0` from the module proxy.
+
+The task ends at landing. Tagging v0.9.0 is the release task E-2747's work. This task ships in that release, together with E-2743, which also breaks the API.
