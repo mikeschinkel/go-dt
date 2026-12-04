@@ -164,3 +164,7 @@ While planning E-2740 (restore go-dt APIs), the brief and my plan had the work t
 ### [2026-12-04] Number variadic-style methods by arguments passed, not by internal parts
 While planning E-2743's numbered URL.Join methods, I proposed that u.Join3(a, b) count the receiver as a part, so that it lined up with the function URLJoin3(u, a, b). Mike rejected it: callers would have to think about how the method works inside rather than how many arguments they pass. The number in a method name counts the arguments: u.Join(a, b), u.Join3(a, b, c), u.Join4(a, b, c, d), u.Join5(a, b, c, d, e).
 - **Project**: go-dt
+
+### [2026-12-04] Don't plan an Endless decision for what code and docs already record
+While planning E-2740 (go-dt), I made 'an accepted decision records that path locality is asked with IsLocal and go-dt has no HasDotDotPrefix or Escapes' a plan item. Mike said that reads like README, code-comment or task documentation, not an architectural decision. An API's shape lives in its doc comments and README, the reasons in the task's analysis, and a removal's replacement in the release notes. Before proposing a decision, apply the three tests in endless guide decisions and ask whether any of those places already holds it.
+- **Project**: go-dt
