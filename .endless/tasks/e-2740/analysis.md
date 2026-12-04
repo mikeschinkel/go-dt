@@ -1,0 +1,17 @@
+## Why these four APIs end up as they do
+
+Commit 7e9f6fb split the old `PathSegments`, documented as "one or more path segments for a filepath, dir path, or URL", into a filesystem-only `PathSegments` and new `URLSegment`/`URLSegments` types. The URL types are copies of the old code: the doc comment is word for word, `ParseURLSegment` is the old `ParsePathSegment`, `URLSegments.Base` is the old `PathSegments.Base`, `URLSegment.HasDotDotPrefix` is the old method, and the old buggy `Split` survives in a comment. The filesystem side lost the four APIs rather than keeping its own copies. Mike's commits from that period were irregular, so the dates and order of commits do not show which change prompted which.
+
+- **Base:** restored. Every other filesystem path type has `Base()`, and `PathSegments` has no other way to get its last segment (`Segment(-1)` returns empty).
+- **CanWrite:** restored. It is a one-line wrapper. The faults are in the shared `CanWrite(EntryPath)`, which `DirPath.CanWrite` already exposes: a read-only file in a writable directory reports true, and a missing parent returns an error. Mike chose to restore the method now and fix the function in E-2745.
+- **HasDotDotPrefix:** removed from every type, along with `PathSegments.Escapes`. Both are the same text test: is the path `..` or does it start with `..` and a separator? On an uncleaned path the test gives wrong answers: `a/../../b` and `./../x` lead out of the directory but report false. Its only valid use is on output that is already cleaned, such as `filepath.Rel`'s, where `!filepath.IsLocal` gives the same answer. Mike: keeping it would invite someone to write a bug with it. `IsLocal` was chosen over a hand-written `Escapes` because `filepath.IsLocal` is lexical, documented, and correct on Windows, where reserved names such as `NUL` refer to devices rather than files under the directory. `DirPath`, `Filepath` and `EntryPath` get it too, because their doc comments allow relative values.
+- **URLSegment.HasDotDotPrefix:** removed, with nothing replacing it (Mike: removal is safest, and it can be added later). It had no callers, and on Windows it checked for `\`. RFC 3986's term for the concept is "dot-segment", and `%2E` decodes to `.`, so a future replacement would decode before comparing.
+- **ParsePathSegment:** omitted. `dtx`'s OS-specific parsers are not robust enough to promote into `dt`. They count length in runes, whereas Linux limits bytes and Windows limits UTF-16 units; their rules follow the OS when validity depends on the filesystem; their list of Windows reserved names is incomplete; and their errors are plain strings, not sentinels. Rules that hold everywhere (non-empty, no separator, no NUL) would be safe, but nothing calls or needs the function, and omitting it keeps the option open. E-2744 settles the same question for the plural `ParsePathSegments`.
+
+## Version
+
+Removing `Escapes` and `HasDotDotPrefix` breaks the public API, so the release is v0.9.0. go-dt's pre-v1 practice is a patch bump unless something breaks.
+
+## Consequences
+
+go-fsfix v0.2.2 will never compile against v0.9.0; Mike does not need it to. go-fsfix main needs its one call switched to `!rel.IsLocal()`; E-2742 does that and releases go-fsfix for gomion (E-2678). go-cli/go-nextver calls `Escapes()`, but it is a retired proof of concept, now ignored in Endless and marked as retired in its README.
