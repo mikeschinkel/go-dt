@@ -712,6 +712,22 @@ Represents a syntactically valid Uniform Resource Locator.
 - `Parse()` — Parse into `*url.URL` for detailed access
 - `GET(client)` — Perform HTTP GET request
 - `HTTPGet(client)` — Perform HTTP GET request (alias)
+- `Join(a, b)`, `Join3(a, b, c)`, `Join4(…)`, `Join5(…)` — Join path elements
+  onto the URL; each argument may be a `string`, `URLSegment` or `URLSegments`,
+  mixed freely. Returns `(URL, error)`.
+- `StrictJoin(elems...)` and its other name `JoinPath(elems...)` — Join any
+  number of path elements, all of one type. Returns `(URL, error)`.
+
+All URL joins use `url.JoinPath`: they keep the scheme, host and query, use
+`/` on every OS, resolve `.` and `..` within the path, and return an error
+when the base does not parse as a URL. Elements must already be
+percent-encoded.
+
+```go
+base := dt.URL("https://example.com")
+u, err := base.Join(dt.URLSegments("api/v1"), dt.URLSegment("users"))
+// u == "https://example.com/api/v1/users"
+```
 
 **Comprehensive Example:**
 ```go
@@ -742,7 +758,8 @@ end:
 
 #### URLSegments
 
-Represents URL path segments (parts separated by `/`).
+Represents URL path segments (parts separated by `/`). Its methods always use
+`/` as the separator, whatever the OS; a `\` is an ordinary character.
 
 **Key Methods:**
 - `Split()` — Split into `[]URLSegment`
@@ -750,7 +767,11 @@ Represents URL path segments (parts separated by `/`).
 - `Slice(start, end)` — Get segment slice
 - `SliceScalar(start, end, sep)` — Get joined scalar with custom separator
 - `LastIndex(sep)` — Find last occurrence of separator
-- `Base()` — Last segment as `URLSegment`
+- `Base()` — Last segment as `URLSegment` (follows `path.Base`)
+- `Join(a, b)`, `Join3(…)`, `Join4(…)`, `Join5(…)` — Join with `path.Join`;
+  each argument may be a `string`, `URLSegment` or `URLSegments`, mixed freely
+- `StrictJoin(elems...)` and its other name `JoinPath(elems...)` — Join any
+  number of elements, all of one type
 
 **Example:**
 ```go
@@ -759,11 +780,17 @@ all := segments.Split()                     // []URLSegment{"api", "v1", "users"
 middle := segments.Slice(1, 3)              // []URLSegment{"v1", "users"}
 scalar := segments.SliceScalar(1, 3, "/")   // "v1/users"
 last := segments.Base()                     // "123"
+joined := segments.Join(dt.URLSegment("posts"), "7") // "api/v1/users/123/posts/7"
 ```
 
 #### URLSegment
 
 A single URL path component, semantically different from a `PathSegment`.
+
+**Key Methods:**
+- `Contains(substr)` — Report whether `substr` is within the segment; `substr`
+  may be a `string`, `URLSegment` or `URLSegments` with no cast. Filesystem
+  types are a compile error.
 
 ### Helper Types
 
@@ -1202,7 +1229,7 @@ func example() {
 
 ## Type-Safe Join Functions
 
-`dt` provides generic join functions for safely combining path and URL components with type preservation. These functions use generics to accept any string-like types.
+`dt` provides generic join functions for safely combining path and URL components with type preservation. The filesystem and path segment functions accept any string-like types; the URL functions accept only `string` and the URL types.
 
 ### Filesystem Path Join Functions
 
@@ -1238,14 +1265,22 @@ func PathSegmentsJoin3[T1, T2, T3 ~string](a T1, b T2, c T3) PathSegments
 
 ### URL Join Functions
 
-```go
-func URLJoin[T1, T2 ~string](a T1, b T2) URL
-func URLJoin3[T1, T2, T3 ~string](a T1, b T2, c T3) URL
-func URLJoin4[T1, T2, T3, T4 ~string](a T1, b T2, c T3, d T4) URL
-func URLJoin5[T1, T2, T3, T4, T5 ~string](a T1, b T2, c T3, d T4, e T5) URL
+Each argument of `URLJoin*` may be a `string`, `URL`, `URLSegment` or
+`URLSegments`; each argument of `URLSegmentsJoin*` may be a `string`,
+`URLSegment` or `URLSegments`. Filesystem types are a compile error.
+`URLJoin*` use `url.JoinPath` (see [URL](#url)) and return `(URL, error)`;
+`URLSegmentsJoin*` use `path.Join`. Both use `/` on every OS.
 
-func URLSegmentsJoin[T1, T2 ~string](a T1, b T2) URLSegments
-func URLSegmentsJoin3[T1, T2, T3 ~string](a T1, b T2, c T3) URLSegments
+```go
+func URLJoin[T1, T2 urlJoinable](a T1, b T2) (URL, error)
+func URLJoin3[T1, T2, T3 urlJoinable](a T1, b T2, c T3) (URL, error)
+func URLJoin4[T1, T2, T3, T4 urlJoinable](a T1, b T2, c T3, d T4) (URL, error)
+func URLJoin5[T1, T2, T3, T4, T5 urlJoinable](a T1, b T2, c T3, d T4, e T5) (URL, error)
+
+func URLSegmentsJoin[T1, T2 urlPathPart](a T1, b T2) URLSegments
+func URLSegmentsJoin3[T1, T2, T3 urlPathPart](a T1, b T2, c T3) URLSegments
+func URLSegmentsJoin4[T1, T2, T3, T4 urlPathPart](a T1, b T2, c T3, d T4) URLSegments
+func URLSegmentsJoin5[T1, T2, T3, T4, T5 urlPathPart](a T1, b T2, c T3, d T4, e T5) URLSegments
 ```
 
 **Example:**

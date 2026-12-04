@@ -1,0 +1,52 @@
+# Verification suite for E-2743 — use slash path rules in go-dt's URL types.
+# DO NOT EDIT unless you ARE E-2743. See .endless/tasks/CLAUDE.md.
+#
+# Every check sees go-dt as CI and a consumer do: without a go.work.
+schema = 1
+task   = "E-2743"
+
+[env]
+GOWORK = "off"
+
+[[check]]
+name   = "P2–P13: URL type and join tests in the test module"
+runner = "gotest"
+dir    = "test"
+tests  = ["TestURLSegments_Base", "TestURLSegment_Contains", "TestURL_Join", "TestURLSegments_Join", "TestURLJoinFuncs", "TestURLSegmentsJoinFuncs", "TestURLJoin_BadBase"]
+paths  = ["."]
+
+[[check]]
+name   = "root module tests"
+runner = "gotest"
+paths  = ["./..."]
+
+[[check]]
+name   = "P16: test module tests"
+runner = "gotest"
+dir    = "test"
+paths  = ["./..."]
+
+[[check]]
+name   = "P4/P9/P10: filesystem types passed to URL methods and functions are compile errors (4 of 4)"
+sh     = "cd test && go test -c -o /dev/null -tags compilefail -gcflags=-e . 2>&1 | grep -c 'does not satisfy'"
+equals = "4"
+
+[[check]]
+name   = "P1: url.go, url_segment.go and url_segments.go don't import path/filepath"
+sh     = "grep -l 'path/filepath' url.go url_segment.go url_segments.go || true"
+equals = ""
+
+[[check]]
+name   = "P1: the only filesystem-type conversion left in the URL files is HasDotDotPrefix, which E-2740 removes"
+sh     = "grep -nE '\\b(EntryPath|DirPath|Filepath|RelFilepath|RelPath|PathSegment|PathSegments)\\b' url.go url_segment.go url_segments.go | grep -v 'HasDotDotPrefix()' || true"
+equals = ""
+
+[[check]]
+name   = "the URL code builds and the test module compiles for Windows"
+sh     = "GOOS=windows go vet . && cd test && GOOS=windows go test -c -o /dev/null . && echo ok"
+equals = "ok"
+
+[[check]]
+name   = "P16: golangci-lint reports nothing for the root and test modules"
+sh     = "golangci-lint run ./... >/dev/null && (cd test && golangci-lint run ./... >/dev/null) && echo ok"
+equals = "ok"
