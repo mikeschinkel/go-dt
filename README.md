@@ -698,8 +698,6 @@ scalar := path.SliceScalar(0, 3)        // "home/user/projects"
 
 A single filesystem path component.
 
-go-dt has no `ParsePathSegment`: which names are valid depends on the filesystem, so go-dt does not promise rules for them. To validate a segment for the current OS, use `dtx.ParseOSPathSegment`.
-
 **Key Methods:**
 - `HasPrefix(prefix)`, `HasSuffix(suffix)` — String prefix/suffix checks
 - `TrimPrefix(prefix)`, `TrimSuffix(suffix)` — Remove prefix/suffix

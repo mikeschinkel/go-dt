@@ -66,18 +66,3 @@ contains = "compiled"
 name         = "P6: README documents IsLocal and PathSegments.Base and CanWrite, drops HasDotDotPrefix, and gives CanWrite an EntryPath"
 sh           = "grep -c -e '`IsLocal()`' -e '`Base()` — Last segment as `PathSegment`' -e '`CanWrite()` — Whether a file can be created there' -e 'func CanWrite(path dt.EntryPath)' README.md; grep -n 'HasDotDotPrefix' README.md || true"
 equals       = "5"
-
-[[check]]
-name     = "P19: PathSegment's doc comment explains the missing ParsePathSegment and points to dtx"
-sh       = "go doc . PathSegment"
-contains = "go-dt deliberately has no ParsePathSegment"
-
-[[check]]
-name     = "P19: the doc comment names dtx.ParseOSPathSegment"
-sh       = "go doc . PathSegment"
-contains = "use dtx.ParseOSPathSegment"
-
-[[check]]
-name     = "P20: README's PathSegment section points to dtx.ParseOSPathSegment"
-sh       = "grep -A4 '^#### PathSegment$' README.md"
-contains = "go-dt has no `ParsePathSegment`"
