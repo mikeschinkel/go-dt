@@ -76,8 +76,3 @@ statement = "Does not change go-fsfix or gomion"
 id = "P18"
 kind = "exclusion"
 statement = "Does not tag or release go-dt; the release task does"
-
-[[item]]
-id = "P20"
-kind = "deliverable"
-statement = "README's PathSegment section says go-dt has no ParsePathSegment and points to dtx.ParseOSPathSegment"
