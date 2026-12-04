@@ -140,3 +140,7 @@ While releasing go-dt v0.8.0 (E-2718), gh workflow run release.yml failed with H
 ### [2026-12-04] Commit dates don't show when work happened in go-pkgs' 2025 history
 While planning E-2740 (restore go-dt APIs dropped in 7e9f6fb), I argued that Escapes() couldn't have replaced HasDotDotPrefix because Escapes was committed 13 days after the removal. Mike pointed out that he committed irregularly then and had no good commit workflow, so work from that period may have been written long before or after its commit date. Don't use the order of commits in that period to settle which change caused which; say the history can't settle it.
 - **Project**: go-dt
+
+### [2026-12-04] go-dt's DirPath, Filepath and EntryPath may be relative
+While planning E-2740, I dismissed adding a method to DirPath, Filepath and EntryPath because those types are 'usually absolute'. Mike pointed to their doc comments: Filepath is 'an absolute or relative filepath', DirPath 'an absolute or relative filesystem directory path', and EntryPath can be either. Read a go-dt type's doc comment before arguing from what values it usually holds; judge a method by every value the type allows.
+- **Project**: go-dt
