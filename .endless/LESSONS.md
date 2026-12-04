@@ -148,3 +148,7 @@ While planning E-2740, I dismissed adding a method to DirPath, Filepath and Entr
 ### [2026-12-04] go-dt methods take go-dt types, not string
 While planning E-2743 (URLSegment.Contains), I proposed Contains(substr string) bool so the compiler would catch wrong types instead of a runtime panic from an 'any' type switch. Mike rejected it: requiring callers to write u1.Contains(string(u2)) instead of u1.Contains(u2) is the exact problem that motivated go-dt. For go-dt's own types, look for a signature that accepts the domain types directly (e.g. a generic method with a ~string constraint) rather than falling back to string parameters.
 - **Project**: go-dt
+
+### [2026-12-04] Don't claim how often something happens without evidence
+While planning E-2743 (URL.JoinPath shape), I recommended a variadic generic method because 'mixing two different typed variables in one join is rare' and stated it without evidence. Mike called it a Hitchens's razor violation: his experience says mixing types in a join is common, which is exactly why go-dt has numbered *Join funcs with independent type parameters. Before weighing an option on how often a usage happens, cite evidence (call sites, the reason the existing API exists) or say the frequency is unknown.
+- **Project**: go-dt
