@@ -1,6 +1,6 @@
 # Release go-dt v0.9.0
 
-Tags go-dt's root module v0.9.0 once every task that ships in this release has landed. The version is a minor bump because the release breaks the public API: E-2740 removes `HasDotDotPrefix` and `PathSegments.Escapes`, and E-2743 changes the URL join functions and `URLSegment.Contains`.
+Tags go-dt's root module v0.9.0 once every task that ships in this release has landed. The version is a minor bump because the release breaks the public API: E-2740 removes `HasDotDotPrefix` and `PathSegments.Escapes`, and E-2743 changes the URL types: `URLJoin*` now return `(URL, error)`, `URLJoin*` and `URLSegmentsJoin*` accept only `string` and the URL types, and `URLSegment.Contains` becomes a generic method. E-2743 also adds generic `Join`..`Join5`, `StrictJoin` and `JoinPath` methods to `URL` and `URLSegments`, and switches the URL code from `path/filepath` to `path` and `net/url`. E-2750 (convert go-dt's other generic functions to methods) also blocks this release.
 
 ## Steps
 
@@ -10,3 +10,5 @@ Tags go-dt's root module v0.9.0 once every task that ships in this release has l
 4. Confirm the tag on origin and that the module proxy serves it: `GOWORK=off go list -m github.com/mikeschinkel/go-dt@v0.9.0`.
 
 dtx, appinfo and dtglob are not released: nothing in this release changes them.
+
+
