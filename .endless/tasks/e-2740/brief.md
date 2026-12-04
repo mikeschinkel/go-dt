@@ -1,6 +1,6 @@
 ## Objective
 
-Decide which of the go-dt APIs that commit 7e9f6fb (2025-12-09, "feat: Add URL types, segments API, and walking") removed should come back, restore them, and tag a go-dt release that go-fsfix's next release and gomion can require.
+Decide which of the go-dt APIs that commit 7e9f6fb (2025-12-09, "feat: Add URL types, segments API, and walking") removed should come back, restore them, and ship them in a go-dt release that go-fsfix's next release and gomion can require. The release task E-2747 tags it.
 
 ## What a session needs to start
 
@@ -11,6 +11,6 @@ Decide which of the go-dt APIs that commit 7e9f6fb (2025-12-09, "feat: Add URL t
 
 ## Success criteria
 
-- A go-dt tag exists on origin (v0.9.0, since removals break the API).
-- go-fsfix main compiles against that tag (`GOWORK=off go vet ./...`) once its one `HasDotDotPrefix` call is switched to `!rel.IsLocal()`.
+- The work lands on main and ships in the release task E-2747 (v0.9.0, since the removals break the API).
+- go-fsfix main compiles against the landed go-dt (`go vet ./...`) once its one `HasDotDotPrefix` call is switched to `!rel.IsLocal()`.
 - Each of the four APIs is either restored or recorded as deliberately dropped, with the reason.
