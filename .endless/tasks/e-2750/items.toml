@@ -57,7 +57,7 @@ verify = "cd test && go test ./..."
 [[item]]
 id = "P12"
 kind = "deliverable"
-statement = "The test module tests Contains on all five receivers with each argument type, Chtimes on each receiver with a go-fsfix fixture, and URL Join/Join2 keeping scheme, host and query and erroring on an unparsable base"
+statement = "The test module tests Contains on all five receivers with each argument type, Chtimes on each receiver in a t.TempDir() tree (go-fsfix v0.2.2 does not compile against go-dt main), and URL Join/Join2 keeping scheme, host and query and erroring on an unparsable base"
 verify = "cd test && go test ./..."
 
 [[item]]
