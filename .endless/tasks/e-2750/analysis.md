@@ -22,5 +22,5 @@
 
 ## Interactions
 
-- E-2562 moves the root `*_test.go` files into `test/`. If it lands first, the `tilde_test.go` change applies to its moved copy, and rebasing resolves the conflict.
-- E-2747 (go-dt v0.9.0) is blocked by this task, and its release notes list the removals.
+- E-2562 moves the root `*_test.go` files into `test/`. If it lands first, this task's change to `dir_path_test.go` applies to its moved copy, and rebasing resolves the conflict.
+- E-2747 (go-dt v0.9.0) is blocked by this task, and its release notes list this task's breaking changes.
