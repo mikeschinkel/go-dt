@@ -249,7 +249,7 @@ func TestParseGitShortObjectID(t *testing.T) {
 func TestGitObjectIDAllowUppercaseHex(t *testing.T) {
 	upper := strings.ToUpper(sha1ID)
 
-	id, err := dt.ParseGitObjectID(upper, &dt.ParseGitObjectIDArgs{AllowUppercaseHex: true})
+	id, err := dt.ParseGitObjectID(upper, &dt.GitObjectIDArgs{AllowUppercaseHex: true})
 	if err != nil {
 		t.Fatalf("ParseGitObjectID(%q, AllowUppercaseHex): %v", upper, err)
 	}
@@ -260,7 +260,7 @@ func TestGitObjectIDAllowUppercaseHex(t *testing.T) {
 		t.Errorf("Validate() on a parsed uppercase ID: %v", err)
 	}
 
-	short, err := dt.ParseGitShortObjectID("ABCD", &dt.ParseGitShortObjectIDArgs{AllowUppercaseHex: true})
+	short, err := dt.ParseGitShortObjectID("ABCD", &dt.GitShortObjectIDArgs{AllowUppercaseHex: true})
 	if err != nil {
 		t.Fatalf("ParseGitShortObjectID(ABCD, AllowUppercaseHex): %v", err)
 	}
@@ -271,7 +271,7 @@ func TestGitObjectIDAllowUppercaseHex(t *testing.T) {
 		t.Errorf("Validate() on a parsed uppercase short ID: %v", err)
 	}
 
-	_, err = dt.ParseGitObjectID(upper, &dt.ParseGitObjectIDArgs{})
+	_, err = dt.ParseGitObjectID(upper, &dt.GitObjectIDArgs{})
 	if !errors.Is(err, dt.ErrUppercaseHex) {
 		t.Errorf("zero args: got %v, want ErrUppercaseHex", err)
 	}

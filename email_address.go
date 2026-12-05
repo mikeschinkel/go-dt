@@ -71,10 +71,10 @@ type EmailLocalPart string
 // propose one.
 type EmailAddress string
 
-// ParseEmailAddressArgs holds the options for ParseEmailAddress. A nil
-// *ParseEmailAddressArgs, or a zero value, rejects a UTF-8 local part and a
+// EmailAddressArgs holds the options for ParseEmailAddress. A nil
+// *EmailAddressArgs, or a zero value, rejects a UTF-8 local part and a
 // Unicode host name.
-type ParseEmailAddressArgs struct {
+type EmailAddressArgs struct {
 	// IDNAConverter, when set, uses IDNA (Internationalized Domain Names in
 	// Applications; see IDNAConverter) to convert a Unicode host name to
 	// A-labels; the parsed value holds the A-label form.
@@ -100,17 +100,17 @@ end:
 }
 
 // ParseEmailAddress parses s as an email address. args may be nil; see
-// ParseEmailAddressArgs. ParseEmailAddress(`"john doe"@example.com`) returns
+// EmailAddressArgs. ParseEmailAddress(`"john doe"@example.com`) returns
 // the input unchanged. It fails with ErrInvalidEmailAddress, joined with
 // ErrUnsupportedSyntax for input some RFC allows but EmailAddress rejects;
 // see EmailAddress.
-func ParseEmailAddress(s string, args *ParseEmailAddressArgs) (ea EmailAddress, err error) {
+func ParseEmailAddress(s string, args *EmailAddressArgs) (ea EmailAddress, err error) {
 	var at int
 	var lp EmailLocalPart
 	var host string
 
 	if args == nil {
-		args = &ParseEmailAddressArgs{}
+		args = &EmailAddressArgs{}
 	}
 	at = strings.LastIndexByte(s, '@')
 	if at < 0 {
@@ -176,7 +176,7 @@ func (ea EmailAddress) RequiresSMTPUTF8() bool {
 // a value does not record how it was parsed, and rejects a Unicode host name,
 // which ParseEmailAddress would have converted to A-labels.
 func (ea EmailAddress) Validate() error {
-	_, err := ParseEmailAddress(string(ea), &ParseEmailAddressArgs{AllowSMTPUTF8: true})
+	_, err := ParseEmailAddress(string(ea), &EmailAddressArgs{AllowSMTPUTF8: true})
 	return err
 }
 
@@ -207,7 +207,7 @@ func (ea EmailAddress) split() (localPart, host string) {
 // that ParseEmailAddress serves poorly, open a pull request at
 // https://github.com/mikeschinkel/go-dt that enables it and explains the use.
 //
-//func MakeEmailAddress(lp EmailLocalPart, h Hostname, args *ParseEmailAddressArgs) (ea EmailAddress, err error) {
+//func MakeEmailAddress(lp EmailLocalPart, h Hostname, args *EmailAddressArgs) (ea EmailAddress, err error) {
 //	host := string(h)
 //	if _, ipErr := netip.ParseAddr(host); ipErr == nil {
 //		host = "[" + host + "]"

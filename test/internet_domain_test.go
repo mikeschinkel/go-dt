@@ -29,11 +29,11 @@ var fakePSL = dt.ClassifyPublicSuffixFunc(func(domain dt.HostDomainName) (dt.Hos
 })
 
 func TestParseInternetDomain(t *testing.T) {
-	withPSL := &dt.ParseInternetDomainArgs{PublicSuffixClassifier: fakePSL}
+	withPSL := &dt.InternetDomainArgs{PublicSuffixClassifier: fakePSL}
 	tests := []struct {
 		name        string
 		input       string
-		args        *dt.ParseInternetDomainArgs
+		args        *dt.InternetDomainArgs
 		want        dt.InternetDomain
 		wantErr     bool
 		unsupported bool
@@ -42,7 +42,7 @@ func TestParseInternetDomain(t *testing.T) {
 		{name: "two labels", input: "example.com", want: "example.com"},
 		{name: "three labels", input: "www.example.com", want: "www.example.com"},
 		{name: "example is not special-use", input: "example.example", want: "example.example"},
-		{name: "zero args", input: "example.com", args: &dt.ParseInternetDomainArgs{}, want: "example.com"},
+		{name: "zero args", input: "example.com", args: &dt.InternetDomainArgs{}, want: "example.com"},
 		{name: "single label", input: "localhost", wantErr: true, cause: dt.ErrSingleLabel},
 		{name: "test", input: "repo.test", wantErr: true, cause: dt.ErrSpecialUseDomain},
 		{name: "localhost", input: "a.localhost", wantErr: true, cause: dt.ErrSpecialUseDomain},
@@ -54,8 +54,8 @@ func TestParseInternetDomain(t *testing.T) {
 		{name: "arpa is not home.arpa", input: "in-addr.arpa", want: "in-addr.arpa"},
 		{name: "syntax", input: "-bad-.com", wantErr: true, unsupported: true, cause: dt.ErrNonLDHLabel},
 		{name: "unicode without IDNAConverter", input: "bücher.example", wantErr: true, unsupported: true, cause: dt.ErrUnicodeHostname},
-		{name: "unicode with IDNAConverter", input: "bücher.example", args: &dt.ParseInternetDomainArgs{IDNAConverter: fakeIDNA}, want: "xn--bcher-kva.example"},
-		{name: "IDNAConverter error", input: "badé.example", args: &dt.ParseInternetDomainArgs{IDNAConverter: fakeIDNA}, wantErr: true},
+		{name: "unicode with IDNAConverter", input: "bücher.example", args: &dt.InternetDomainArgs{IDNAConverter: fakeIDNA}, want: "xn--bcher-kva.example"},
+		{name: "IDNAConverter error", input: "badé.example", args: &dt.InternetDomainArgs{IDNAConverter: fakeIDNA}, wantErr: true},
 		{name: "PSL listed", input: "example.com", args: withPSL, want: "example.com"},
 		{name: "PSL under private suffix", input: "foo.github.io", args: withPSL, want: "foo.github.io"},
 		{name: "PSL unlisted", input: "foo.cromulent", args: withPSL, wantErr: true, cause: dt.ErrUnlistedPublicSuffix},
@@ -65,7 +65,7 @@ func TestParseInternetDomain(t *testing.T) {
 		{
 			name:  "unspecified kind is unlisted",
 			input: "example.com",
-			args: &dt.ParseInternetDomainArgs{PublicSuffixClassifier: dt.ClassifyPublicSuffixFunc(
+			args: &dt.InternetDomainArgs{PublicSuffixClassifier: dt.ClassifyPublicSuffixFunc(
 				func(dt.HostDomainName) (dt.HostDomainName, dt.PublicSuffixKind) {
 					return "com", dt.UnspecifiedPublicSuffixKind
 				},
@@ -76,34 +76,34 @@ func TestParseInternetDomain(t *testing.T) {
 		{
 			name:  "accepted suffix skips classifier",
 			input: "foo.cromulent",
-			args:  &dt.ParseInternetDomainArgs{PublicSuffixClassifier: fakePSL, AcceptedSuffixes: []dt.HostDomainName{"cromulent"}},
+			args:  &dt.InternetDomainArgs{PublicSuffixClassifier: fakePSL, AcceptedSuffixes: []dt.HostDomainName{"cromulent"}},
 			want:  "foo.cromulent",
 		},
 		{
 			name:    "accepted suffix does not override special-use",
 			input:   "repo.test",
-			args:    &dt.ParseInternetDomainArgs{AcceptedSuffixes: []dt.HostDomainName{"test"}},
+			args:    &dt.InternetDomainArgs{AcceptedSuffixes: []dt.HostDomainName{"test"}},
 			wantErr: true,
 			cause:   dt.ErrSpecialUseDomain,
 		},
 		{
 			name:    "rejected suffix",
 			input:   "nas.LAN",
-			args:    &dt.ParseInternetDomainArgs{RejectedSuffixes: []dt.HostDomainName{"lan", "corp"}},
+			args:    &dt.InternetDomainArgs{RejectedSuffixes: []dt.HostDomainName{"lan", "corp"}},
 			wantErr: true,
 			cause:   dt.ErrRejectedSuffix,
 		},
 		{
 			name:    "rejected suffix beats accepted",
 			input:   "nas.lan",
-			args:    &dt.ParseInternetDomainArgs{RejectedSuffixes: []dt.HostDomainName{"lan"}, AcceptedSuffixes: []dt.HostDomainName{"lan"}},
+			args:    &dt.InternetDomainArgs{RejectedSuffixes: []dt.HostDomainName{"lan"}, AcceptedSuffixes: []dt.HostDomainName{"lan"}},
 			wantErr: true,
 			cause:   dt.ErrRejectedSuffix,
 		},
 		{
 			name:  "rejected suffix matches whole labels only",
 			input: "example.plan",
-			args:  &dt.ParseInternetDomainArgs{RejectedSuffixes: []dt.HostDomainName{"lan"}},
+			args:  &dt.InternetDomainArgs{RejectedSuffixes: []dt.HostDomainName{"lan"}},
 			want:  "example.plan",
 		},
 	}

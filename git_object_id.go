@@ -10,7 +10,7 @@ import (
 //
 // git accepts uppercase hex but always prints lowercase, and a GitObjectID
 // holds lowercase only, so == compares two IDs reliably. ParseGitObjectID
-// rejects uppercase unless ParseGitObjectIDArgs.AllowUppercaseHex is set, and
+// rejects uppercase unless GitObjectIDArgs.AllowUppercaseHex is set, and
 // then stores the value in lowercase.
 //
 // Every GitObjectID is also a valid GitShortObjectID and GitRevision, so a
@@ -34,17 +34,17 @@ const (
 	gitShortObjectIDMax = gitSHA256HexLen
 )
 
-// ParseGitObjectIDArgs holds ParseGitObjectID's options; nil means the
+// GitObjectIDArgs holds ParseGitObjectID's options; nil means the
 // defaults.
-type ParseGitObjectIDArgs struct {
+type GitObjectIDArgs struct {
 	// AllowUppercaseHex accepts uppercase hex digits and stores them in
 	// lowercase.
 	AllowUppercaseHex bool
 }
 
-// ParseGitShortObjectIDArgs holds ParseGitShortObjectID's options; nil means
+// GitShortObjectIDArgs holds ParseGitShortObjectID's options; nil means
 // the defaults.
-type ParseGitShortObjectIDArgs struct {
+type GitShortObjectIDArgs struct {
 	// AllowUppercaseHex accepts uppercase hex digits and stores them in
 	// lowercase.
 	AllowUppercaseHex bool
@@ -53,7 +53,7 @@ type ParseGitShortObjectIDArgs struct {
 // ParseGitObjectID returns s as a GitObjectID, or an error wrapping
 // ErrInvalidGitObjectID and the sentinel of the rule s breaks. args may be
 // nil.
-func ParseGitObjectID(s string, args *ParseGitObjectIDArgs) (id GitObjectID, err error) {
+func ParseGitObjectID(s string, args *GitObjectIDArgs) (id GitObjectID, err error) {
 	var rule error
 	var kvs []ErrKV
 	var allowUpper bool
@@ -89,7 +89,7 @@ func (id GitObjectID) ErrKV() ErrKV {
 // ParseGitShortObjectID returns s as a GitShortObjectID, or an error wrapping
 // ErrInvalidGitShortObjectID and the sentinel of the rule s breaks. args may
 // be nil.
-func ParseGitShortObjectID(s string, args *ParseGitShortObjectIDArgs) (id GitShortObjectID, err error) {
+func ParseGitShortObjectID(s string, args *GitShortObjectIDArgs) (id GitShortObjectID, err error) {
 	var rule error
 	var kvs []ErrKV
 	var allowUpper bool

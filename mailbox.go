@@ -46,10 +46,10 @@ type Mailbox struct {
 	Email       EmailAddress
 }
 
-// ParseMailboxArgs holds the options for ParseMailbox. A nil
-// *ParseMailboxArgs, or a zero value, rejects a UTF-8 local part and a
+// MailboxArgs holds the options for ParseMailbox. A nil
+// *MailboxArgs, or a zero value, rejects a UTF-8 local part and a
 // Unicode host name.
-type ParseMailboxArgs struct {
+type MailboxArgs struct {
 	// IDNAConverter, when set, uses IDNA (Internationalized Domain Names in
 	// Applications; see IDNAConverter) to convert a Unicode host name to
 	// A-labels; the parsed address holds the A-label form.
@@ -87,14 +87,14 @@ end:
 
 // ParseMailbox parses s as "Display Name <address>", "<address>" or a bare
 // address, leaving DisplayName empty for the last two. Space around the
-// display name is trimmed. args may be nil; see ParseMailboxArgs. It fails
+// display name is trimmed. args may be nil; see MailboxArgs. It fails
 // with ErrInvalidMailbox joined with the error for the part that failed.
-func ParseMailbox(s string, args *ParseMailboxArgs) (mb Mailbox, err error) {
+func ParseMailbox(s string, args *MailboxArgs) (mb Mailbox, err error) {
 	var addr, name string
 	var lt int
 
 	if args == nil {
-		args = &ParseMailboxArgs{}
+		args = &MailboxArgs{}
 	}
 	addr = strings.TrimSpace(s)
 	if strings.HasSuffix(addr, ">") {
@@ -113,7 +113,7 @@ func ParseMailbox(s string, args *ParseMailboxArgs) (mb Mailbox, err error) {
 			goto end
 		}
 	}
-	mb.Email, err = ParseEmailAddress(addr, &ParseEmailAddressArgs{
+	mb.Email, err = ParseEmailAddress(addr, &EmailAddressArgs{
 		IDNAConverter: args.IDNAConverter,
 		AllowSMTPUTF8: args.AllowSMTPUTF8,
 	})

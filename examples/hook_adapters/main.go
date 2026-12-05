@@ -12,7 +12,7 @@ import (
 )
 
 func main() {
-	args := &dt.ParseInternetDomainArgs{
+	args := &dt.InternetDomainArgs{
 		PublicSuffixClassifier: dt.ClassifyPublicSuffixFunc(classifyPublicSuffix),
 		IDNAConverter:          dt.ToASCIIHostDomainNameFunc(toASCIIHostDomainName),
 	}

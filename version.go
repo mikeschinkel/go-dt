@@ -29,10 +29,10 @@ import (
 // conversion.
 type Version string
 
-// ParseVersionArgs holds the options for ParseVersion. It has none yet; it
+// VersionArgs holds the options for ParseVersion. It has none yet; it
 // exists so that adding one never changes ParseVersion's signature. A nil
-// *ParseVersionArgs means the defaults.
-type ParseVersionArgs struct{}
+// *VersionArgs means the defaults.
+type VersionArgs struct{}
 
 // ParseVersion returns s as a Version; see Version for what it accepts. It
 // fails with ErrInvalidVersion joined with the fault's sentinel and the
@@ -48,7 +48,7 @@ type ParseVersionArgs struct{}
 //     range, not a version.
 //
 // args may be nil.
-func ParseVersion(s string, args *ParseVersionArgs) (v Version, err error) {
+func ParseVersion(s string, args *VersionArgs) (v Version, err error) {
 	_, err = parseVersion(s)
 	if err != nil {
 		goto end

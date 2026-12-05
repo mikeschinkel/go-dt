@@ -1,0 +1,43 @@
+# Verification suite for E-2675 — rename go-dt's eight Parse*Args types by
+# dropping the Parse prefix, with no deprecated aliases.
+# DO NOT EDIT unless you ARE E-2675. See .endless/tasks/CLAUDE.md.
+schema = 1
+task   = "E-2675"
+
+# This task's own tests first, as a fail-fast check: the test module is where
+# the renamed types are used.
+[[check]]
+name   = "test module tests, which use the eight renamed Args types"
+runner = "gotest"
+dir    = "test"
+paths  = ["./..."]
+
+[[check]]
+name   = "go-dt exports all eight renamed Args types"
+sh     = "grep -hoE '^type (EmailAddress|GitObjectID|GitShortObjectID|Hostname|InternetDomain|Mailbox|Version|VersionLabel)Args struct' *.go | sort -u | wc -l | tr -d ' '"
+equals = "8"
+
+[[check]]
+name   = "no Parse…Args identifier or alias remains in go-dt's Go code, README or examples"
+sh     = "grep -rlE 'Parse[A-Za-z]*Args' --include='*.go' --include='*.md' --exclude-dir=.endless . | wc -l | tr -d ' '"
+equals = "0"
+
+[[check]]
+name   = "root module tests"
+runner = "gotest"
+paths  = ["./..."]
+
+[[check]]
+name   = "every module's tests pass with GOWORK=off"
+sh     = "GOWORK=off just test >/dev/null 2>&1 && echo ok"
+equals = "ok"
+
+[[check]]
+name   = "the examples, including hook_adapters, build"
+sh     = "GOWORK=off just examples >/dev/null 2>&1 && echo ok"
+equals = "ok"
+
+[[check]]
+name   = "just lint reports 0 issues in every module"
+sh     = "GOWORK=off just lint 2>&1 | grep -c '^0 issues\\.$'"
+equals = "10"

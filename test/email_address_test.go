@@ -44,11 +44,11 @@ func TestParseEmailLocalPart(t *testing.T) {
 }
 
 func TestParseEmailAddress(t *testing.T) {
-	utf8OK := &dt.ParseEmailAddressArgs{AllowSMTPUTF8: true}
+	utf8OK := &dt.EmailAddressArgs{AllowSMTPUTF8: true}
 	tests := []struct {
 		name        string
 		input       string
-		args        *dt.ParseEmailAddressArgs
+		args        *dt.EmailAddressArgs
 		want        dt.EmailAddress
 		wantErr     bool
 		unsupported bool
@@ -78,8 +78,8 @@ func TestParseEmailAddress(t *testing.T) {
 		{name: "UTF-8 local part refused", input: "jöhn@example.com", wantErr: true, cause: dt.ErrSMTPUTF8NotAllowed},
 		{name: "UTF-8 local part allowed", input: "jöhn@example.com", args: utf8OK, want: "jöhn@example.com"},
 		{name: "unicode host without IDNAConverter", input: "john@bücher.example", args: utf8OK, wantErr: true, unsupported: true, cause: dt.ErrUnicodeHostname},
-		{name: "unicode host with IDNAConverter", input: "john@bücher.example", args: &dt.ParseEmailAddressArgs{IDNAConverter: fakeIDNA}, want: "john@xn--bcher-kva.example"},
-		{name: "IDNAConverter error", input: "john@badé.example", args: &dt.ParseEmailAddressArgs{IDNAConverter: fakeIDNA}, wantErr: true},
+		{name: "unicode host with IDNAConverter", input: "john@bücher.example", args: &dt.EmailAddressArgs{IDNAConverter: fakeIDNA}, want: "john@xn--bcher-kva.example"},
+		{name: "IDNAConverter error", input: "john@badé.example", args: &dt.EmailAddressArgs{IDNAConverter: fakeIDNA}, wantErr: true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

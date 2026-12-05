@@ -965,7 +965,7 @@ under a special-use suffix (`test`, `localhost`, `invalid`, `local`,
 
 ```go
 d, err := dt.ParseInternetDomain("example.com", nil)
-d, err = dt.ParseInternetDomain("foo.cromulent", &dt.ParseInternetDomainArgs{
+d, err = dt.ParseInternetDomain("foo.cromulent", &dt.InternetDomainArgs{
     PublicSuffixClassifier: classifier, // rejects unlisted and bare public suffixes
     IDNAConverter:          converter,  // converts Unicode names to A-labels
     RejectedSuffixes:       []dt.HostDomainName{"lan", "corp"},
@@ -1058,7 +1058,7 @@ end:
 Wrap each in its `Func` type to pass it to a Parse function:
 
 ```go
-args := &dt.ParseInternetDomainArgs{
+args := &dt.InternetDomainArgs{
     PublicSuffixClassifier: dt.ClassifyPublicSuffixFunc(classifyPublicSuffix),
     IDNAConverter:          dt.ToASCIIHostDomainNameFunc(toASCIIHostDomainName),
 }
@@ -1103,7 +1103,7 @@ ea.Hostname()                                                 // "192.0.2.1"
 ```
 
 A UTF-8 local part fails with `ErrSMTPUTF8NotAllowed` unless
-`ParseEmailAddressArgs.AllowSMTPUTF8` is set.
+`EmailAddressArgs.AllowSMTPUTF8` is set.
 
 **Key Methods:** `LocalPart()`, `Hostname()`, `Equals()` (host compared
 case-insensitively), `RequiresSMTPUTF8()`, `Validate()`
@@ -1179,7 +1179,7 @@ if err != nil {
 ref := branch.ToRef()          // refs/heads/feature/login
 rev := dt.GitRevision(ref)     // safe: a full ref is unambiguous
 
-id, err := dt.ParseGitObjectID(s, &dt.ParseGitObjectIDArgs{AllowUppercaseHex: true})
+id, err := dt.ParseGitObjectID(s, &dt.GitObjectIDArgs{AllowUppercaseHex: true})
 ```
 
 ---

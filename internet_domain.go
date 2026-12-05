@@ -29,10 +29,10 @@ import (
 // propose one.
 type InternetDomain string
 
-// ParseInternetDomainArgs holds the options for ParseInternetDomain. A nil
-// *ParseInternetDomainArgs, or a zero value, means syntax plus the built-in
+// InternetDomainArgs holds the options for ParseInternetDomain. A nil
+// *InternetDomainArgs, or a zero value, means syntax plus the built-in
 // special-use list, with Unicode rejected.
-type ParseInternetDomainArgs struct {
+type InternetDomainArgs struct {
 	// PublicSuffixClassifier, when set, rejects a name under an unlisted
 	// suffix and a name that is itself a public suffix.
 	PublicSuffixClassifier PublicSuffixClassifier
@@ -64,16 +64,16 @@ var specialUseSuffixes = []HostDomainName{
 }
 
 // ParseInternetDomain parses s as an internet domain. args may be nil; see
-// ParseInternetDomainArgs. It fails with ErrInvalidInternetDomain, joined with
+// InternetDomainArgs. It fails with ErrInvalidInternetDomain, joined with
 // ErrUnsupportedSyntax for a name some RFC allows but InternetDomain rejects;
 // see InternetDomain.
-func ParseInternetDomain(s string, args *ParseInternetDomainArgs) (d InternetDomain, err error) {
+func ParseInternetDomain(s string, args *InternetDomainArgs) (d InternetDomain, err error) {
 	var name, lower string
 	var suffix HostDomainName
 	var kind PublicSuffixKind
 
 	if args == nil {
-		args = &ParseInternetDomainArgs{}
+		args = &InternetDomainArgs{}
 	}
 	name, err = hostToASCII(s, args.IDNAConverter)
 	if err != nil {

@@ -79,7 +79,7 @@ func TestParseHostname(t *testing.T) {
 	tests := []struct {
 		name        string
 		input       string
-		args        *dt.ParseHostnameArgs
+		args        *dt.HostnameArgs
 		want        dt.Hostname
 		wantErr     bool
 		unsupported bool
@@ -92,8 +92,8 @@ func TestParseHostname(t *testing.T) {
 		{name: "bracketed IPv6 rejected", input: "[::1]", wantErr: true, unsupported: true},
 		{name: "zone rejected", input: "fe80::1%en0", wantErr: true, unsupported: true},
 		{name: "unicode without IDNAConverter", input: "bücher.example", wantErr: true, unsupported: true},
-		{name: "unicode with IDNAConverter", input: "bücher.example", args: &dt.ParseHostnameArgs{IDNAConverter: fakeIDNA}, want: "xn--bcher-kva.example"},
-		{name: "IDNAConverter error", input: "badé.example", args: &dt.ParseHostnameArgs{IDNAConverter: fakeIDNA}, wantErr: true},
+		{name: "unicode with IDNAConverter", input: "bücher.example", args: &dt.HostnameArgs{IDNAConverter: fakeIDNA}, want: "xn--bcher-kva.example"},
+		{name: "IDNAConverter error", input: "badé.example", args: &dt.HostnameArgs{IDNAConverter: fakeIDNA}, wantErr: true},
 		{name: "empty", input: "", wantErr: true},
 	}
 	for _, tt := range tests {

@@ -38,9 +38,9 @@ import (
 // one.
 type Hostname string
 
-// ParseHostnameArgs holds the options for ParseHostname. A nil
-// *ParseHostnameArgs, or a zero value, rejects Unicode host names.
-type ParseHostnameArgs struct {
+// HostnameArgs holds the options for ParseHostname. A nil
+// *HostnameArgs, or a zero value, rejects Unicode host names.
+type HostnameArgs struct {
 	// IDNAConverter, when set, uses IDNA (Internationalized Domain Names in
 	// Applications; see IDNAConverter) to convert a Unicode name to A-labels;
 	// the parsed value holds the A-label form.
@@ -49,15 +49,15 @@ type ParseHostnameArgs struct {
 
 // ParseHostname parses s as an IP address or a host domain name. An IP
 // address is stored as net/netip's canonical text. args may be nil; see
-// ParseHostnameArgs. It fails with ErrInvalidHostname, joined with
+// HostnameArgs. It fails with ErrInvalidHostname, joined with
 // ErrUnsupportedSyntax for input some RFC allows but Hostname rejects; see
 // Hostname.
-func ParseHostname(s string, args *ParseHostnameArgs) (h Hostname, err error) {
+func ParseHostname(s string, args *HostnameArgs) (h Hostname, err error) {
 	var name string
 	var ip IPAddress
 
 	if args == nil {
-		args = &ParseHostnameArgs{}
+		args = &HostnameArgs{}
 	}
 	if _, ipErr := netip.ParseAddr(s); ipErr == nil {
 		ip, err = ParseIPAddress(s)

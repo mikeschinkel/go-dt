@@ -37,7 +37,7 @@ func TestParseMailbox(t *testing.T) {
 	tests := []struct {
 		name    string
 		input   string
-		args    *dt.ParseMailboxArgs
+		args    *dt.MailboxArgs
 		want    dt.Mailbox
 		wantErr bool
 		cause   error
@@ -49,8 +49,8 @@ func TestParseMailbox(t *testing.T) {
 		{name: "git default identity", input: "mike <mike@localhost>", want: dt.Mailbox{DisplayName: "mike", Email: "mike@localhost"}},
 		{name: "bare IP bracketed", input: "A <a@192.0.2.1>", want: dt.Mailbox{DisplayName: "A", Email: "a@[192.0.2.1]"}},
 		{name: "UTF-8 refused", input: "J <jöhn@example.com>", wantErr: true, cause: dt.ErrSMTPUTF8NotAllowed},
-		{name: "UTF-8 allowed", input: "J <jöhn@example.com>", args: &dt.ParseMailboxArgs{AllowSMTPUTF8: true}, want: dt.Mailbox{DisplayName: "J", Email: "jöhn@example.com"}},
-		{name: "unicode host with IDNAConverter", input: "J <j@bücher.example>", args: &dt.ParseMailboxArgs{IDNAConverter: fakeIDNA}, want: dt.Mailbox{DisplayName: "J", Email: "j@xn--bcher-kva.example"}},
+		{name: "UTF-8 allowed", input: "J <jöhn@example.com>", args: &dt.MailboxArgs{AllowSMTPUTF8: true}, want: dt.Mailbox{DisplayName: "J", Email: "jöhn@example.com"}},
+		{name: "unicode host with IDNAConverter", input: "J <j@bücher.example>", args: &dt.MailboxArgs{IDNAConverter: fakeIDNA}, want: dt.Mailbox{DisplayName: "J", Email: "j@xn--bcher-kva.example"}},
 		{name: "unicode host without IDNAConverter", input: "J <j@bücher.example>", wantErr: true, cause: dt.ErrUnicodeHostname},
 		{name: "bad address", input: "John <john@-bad-.com>", wantErr: true, cause: dt.ErrInvalidEmailAddress},
 		{name: "bad name", input: "Jo\nhn <john@example.com>", wantErr: true, cause: dt.ErrInvalidEmailDisplayName},

@@ -292,7 +292,7 @@ var (
 	ErrSpecialUseDomain = errors.New("under a special-use domain suffix")
 
 	// ErrRejectedSuffix means a name is under one of the caller's
-	// ParseInternetDomainArgs.RejectedSuffixes.
+	// InternetDomainArgs.RejectedSuffixes.
 	ErrRejectedSuffix = errors.New("under a rejected suffix")
 
 	// ErrUnlistedPublicSuffix means the PublicSuffixClassifier does not list

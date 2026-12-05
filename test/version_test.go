@@ -109,7 +109,7 @@ func TestParseVersionInvalid(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(strconv.Quote(tt.input), func(t *testing.T) {
-			v, err := dt.ParseVersion(tt.input, &dt.ParseVersionArgs{})
+			v, err := dt.ParseVersion(tt.input, &dt.VersionArgs{})
 			if v != "" {
 				t.Errorf("ParseVersion(%q) = %q; want \"\"", tt.input, v)
 			}
@@ -153,7 +153,7 @@ func TestParseVersionLabel(t *testing.T) {
 		{input: "\xc3", fault: dt.ErrInvalidUTF8},
 	}
 	for _, tt := range invalid {
-		l, err := dt.ParseVersionLabel(tt.input, &dt.ParseVersionLabelArgs{})
+		l, err := dt.ParseVersionLabel(tt.input, &dt.VersionLabelArgs{})
 		if l != "" || !errors.Is(err, dt.ErrInvalidVersionLabel) || !errors.Is(err, tt.fault) {
 			t.Errorf("ParseVersionLabel(%q) = %q, %v; want ErrInvalidVersionLabel and %v", tt.input, l, err, tt.fault)
 		}

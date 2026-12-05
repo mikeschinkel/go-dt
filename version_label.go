@@ -15,16 +15,16 @@ import (
 // shares.
 type VersionLabel string
 
-// ParseVersionLabelArgs holds the options for ParseVersionLabel. It has none
+// VersionLabelArgs holds the options for ParseVersionLabel. It has none
 // yet; it exists so that adding one never changes ParseVersionLabel's
-// signature. A nil *ParseVersionLabelArgs means the defaults.
-type ParseVersionLabelArgs struct{}
+// signature. A nil *VersionLabelArgs means the defaults.
+type VersionLabelArgs struct{}
 
 // ParseVersionLabel returns s as a VersionLabel: any non-empty, valid UTF-8
 // text with no control characters and no leading or trailing whitespace. It
 // fails with ErrInvalidVersionLabel joined with ErrEmpty, ErrInvalidUTF8,
 // ErrControlCharacter or ErrSurroundingWhitespace. args may be nil.
-func ParseVersionLabel(s string, args *ParseVersionLabelArgs) (label VersionLabel, err error) {
+func ParseVersionLabel(s string, args *VersionLabelArgs) (label VersionLabel, err error) {
 	fault := versionTextFault(s)
 	if fault != nil {
 		err = NewErr(ErrInvalidVersionLabel, fault, "input", s)
