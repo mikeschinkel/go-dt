@@ -6,7 +6,7 @@ Go 1.27 allows type parameters on methods. This task does three things:
 
 - It gives every join method one shape, with a type parameter per argument.
 - It replaces each method that takes `any` with a generic method.
-- It removes the exported functions that methods now cover.
+- It narrows `Stat`, `FSStat` and `Chtimes` from `~string` to go-dt path types.
 
 ### Shared constraint
 
@@ -60,25 +60,21 @@ The methods above sit alongside them.
 
 ### `Chtimes` methods
 
-`DirPath`, `Filepath`, `EntryPath`, `RelPath` and `RelFilepath` each gain `Chtimes(atime, mtime time.Time) error`, which calls `os.Chtimes`.
+`DirPath`, `Filepath`, `EntryPath`, `RelPath` and `RelFilepath` each gain `Chtimes(atime, mtime time.Time) error`, which calls the `Chtimes` function.
 
-### Functions removed
+### Generic functions stay, with narrowed constraints
 
-These exported functions are removed:
+No exported function is removed. Generic code needs the generic functions: a value whose type is a type parameter can't call a method through a union constraint such as `DirPath | Filepath`, but it can be passed to `dt.Chtimes`.
 
-- in `join.go`: `Join`, `Join3`, `Join4`, `Join5` and the `joinable` constraint
-- in `stat.go`: `Stat`, `StatFile` and `StatDir`
-- in `io_fs.go`: `FSStat`, `FSStatFile` and `FSStatDir`
-- in `chtimes.go`: `Chtimes`, `ChangeFileTimes` and `ChangeDirTimes`
-- in `tilde.go`: `ToTilde`, `DirPathToTilde`, `FilepathToTilde`, `EntryPathToTilde` and `TrimTilde`
-
-`ToTilde` and `TrimTilde` become the unexported helpers `toTilde` and `trimTilde`, which the existing `ToTilde`/`TrimTilde` methods call. `stat.go` and `chtimes.go` are deleted once they are empty. The panic messages that name `dt.ToTilde()` name the method instead. `tilde_test.go` calls `EntryPath.ToTilde` rather than the removed function.
+- `Stat`, `FSStat` and `Chtimes` take `[T pathPart]` instead of `[T ~string]`, so `dt.Stat(dt.URL(…))` no longer compiles.
+- `ToTilde`, `TrimTilde` and `Join`…`Join5` keep their constraints, which already name only go-dt path types.
+- The non-generic wrappers stay: `StatFile`, `StatDir`, `FSStatFile`, `FSStatDir`, `ChangeFileTimes`, `ChangeDirTimes`, `DirPathToTilde`, `FilepathToTilde` and `EntryPathToTilde`.
 
 ### Callers inside go-dt
 
-`EntryPath`'s default-filename join and `examples/basic_usage` keep compiling. Every in-repo call to a removed function or a changed method moves to the new API, including:
+Every in-repo call to a changed method moves to the new API, including:
 
-- the `test/` module's join, URL and fuzz tests;
+- the `test/` module's join and URL tests, and `dir_path_test.go`;
 - `test/url_compilefail_test.go`, whose compile-fail case moves to `Join2`.
 
 ### Tests
@@ -90,7 +86,7 @@ The `test/` module gets table-driven tests:
 - for `Chtimes` on each receiver, using a go-fsfix fixture;
 - confirming `URL.Join` (variadic) and `URL.Join2` keep the scheme, host and query, and return an error for a base that doesn't parse.
 
-A compile-fail case confirms that a non-path argument, such as an `int`, is rejected by `DirPath.Join` and `DirPath.Contains`.
+A compile-fail case confirms that a non-path argument is rejected by `DirPath.Join`, `DirPath.Contains`, `Stat` and `Chtimes`.
 
 ### README
 
@@ -99,6 +95,7 @@ These sections are updated:
 - the "Go's generics (as of Go 1.25)" passage, which now says Go 1.27 generic methods replace `any`;
 - each type's method list, covering the join families, `Contains` and `Chtimes`;
 - the URL join subsection, covering `Join`/`JoinPath` (variadic), `Join2`…`Join5` and the removed `StrictJoin`;
+- a note that generic code calls the generic functions, because it can't call a method through a union constraint;
 - the examples that use `FilepathJoin`, which also show the `JoinFilepath` method.
 
-A list of removed functions and their replacements is added for the release notes of go-dt v0.9.0 (E-2747).
+A list of breaking changes is added for the release notes of go-dt v0.9.0 (E-2747).
