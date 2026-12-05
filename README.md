@@ -163,7 +163,7 @@ dir := fp.Dir()
 
 **This is not a stylistic preference.** It's a pragmatic response to a technical limitation.
 
-Go's generics system _(as of Go 1.25)_ simply **cannot express the type relationships needed** to make package functions work ergonomically with domain types. Defaulting to package functions in `dt` would force constant type casting, defeating the impetus behind `dt`, to provide greater type safety that `string` and other built-in types provide without having to constantly cast values from one derived type to another type derived from the same base type:
+Before Go 1.27, Go's generics system **could not express the type relationships needed** to make package functions work ergonomically with domain types. Defaulting to package functions in `dt` would force constant type casting, defeating the impetus behind `dt`, to provide greater type safety that `string` and other built-in types provide without having to constantly cast values from one derived type to another type derived from the same base type:
 
 ```go
 // A package function approach would require verbose casting
@@ -184,6 +184,32 @@ The method-based approach provides:
 - **Better discoverability** – IDE autocompletes will shows all available operations
 - **Cleaner composition** – Chaining for those who prefer it, e.g.: `dir.Join(file).ReadFile()`
 - _And best of all:_ **Type safety** – The Go compiler prevents invalid type compositions
+
+Go 1.27 lets methods have type parameters, so `dt`'s methods now take several go-dt types without a cast, and reject other types at compile time:
+
+```go
+var dir dt.DirPath
+...
+src := dir.Join(dt.PathSegment("src"))                     // one element
+main := dir.JoinFilepath2(dt.PathSegment("cmd"), dt.Filename("main.go"))
+found := dir.Contains(dt.PathSegment("cmd"))               // no more Contains(any)
+```
+
+`dt` keeps its generic package functions, such as `Stat`, `FSStat` and `Chtimes`, for generic code. Go can't call a method through a union constraint, even when every type in the union has that method, but it can pass the value to a generic function:
+
+```go
+func touchAll[P dt.DirPath | dt.Filepath](paths []P, t time.Time) (err error) {
+    for _, p := range paths {
+        // p.Chtimes(t, t) does not compile: P has no methods
+        err = dt.Chtimes(p, t, t)
+        if err != nil {
+            goto end
+        }
+    }
+end:
+    return err
+}
+```
 
 For a detailed technical explanation of this decision, see **[ADR 2025-02-11: Methods Over Package Functions](adrs/adr-2025-11-02-methods-over-package-functions.md)**.
 
@@ -372,7 +398,10 @@ Represents a filesystem directory path (absolute or relative).
 - `Walk()` — Iterate through directory tree with `SkipDir()` support
 - `WalkFiles()` — Iterate through regular files only
 - `WalkDirs()` — Iterate through directories only
-- `Join(...any)` — Join path components
+- `Join(elems...)`, `Join2(a, b)` … `Join5(…)` — Join path components; see [Join Methods](#join-methods)
+- `JoinFilepath(…)`, `JoinEntryPath(…)` and their numbered forms — Join, returning a `Filepath` or `EntryPath`
+- `Contains(substr)` — Check substring presence; `substr` may be a `string` or any go-dt path type
+- `Chtimes(atime, mtime)` — Change access and modification times
 - `Dir()` — Parent directory
 - `Base()` — Directory name as `PathSegment`
 - `Clean()` — Normalize path
@@ -407,7 +436,7 @@ func processDirPath() (err error) {
     }
 
     // Work with files in subdirectory
-    configFile = dt.FilepathJoin(subDir, "config.json")
+    configFile = subDir.JoinFilepath("config.json")
     err = configFile.WriteFile([]byte("{}"), 0o644)
     if err != nil {
         goto end
@@ -424,6 +453,7 @@ Directory path with tilde (`~`) prefix for user home directory expansion.
 
 **Key Methods:**
 - `Expand()` — Expand tilde to full path
+- `Join(elems...)`, `Join2(a, b)` … `Join5(…)` — Join path components; `TildeEntryPath` has them too
 
 **Package Function:**
 - `ParseTildeDirPath(s string)` — Parse string as tilde directory path
@@ -465,6 +495,8 @@ Represents a complete file path including filename and extension.
 - `Base()` — Filename as `Filename`
 - `Ext()` — File extension as `FileExt`
 - `Stat()`, `Lstat()` — File info
+- `Join(elems...)`, `Join2(a, b)` … `Join5(…)` — Join path components
+- `Chtimes(atime, mtime)` — Change access and modification times
 - `Exists()` — Check existence
 - `CopyTo(dest, opts)` — Copy file to destination with optional settings
 - `CopyToDir(dest, opts)` — Copy file to destination directory
@@ -494,7 +526,7 @@ func processFile() (data []byte, err error) {
     fmt.Println("Config location:", dir)
 
     // Copy to backup
-    backup := dt.FilepathJoin(dir, "config.json.bak")
+    backup := dir.JoinFilepath("config.json.bak") // or dt.FilepathJoin(dir, "config.json.bak")
     err = file.CopyTo(backup, nil)
     if err != nil {
         goto end
@@ -519,6 +551,7 @@ Represents a relative file path with protections against directory traversal att
 - `Rel(baseDir)` — Get relative path
 - `Exists()` — Check existence
 - `Status(flags)` — Get entry status
+- `Chtimes(atime, mtime)` — Change access and modification times
 
 **Note:** RelFilepath currently has fewer methods than Filepath. This is not a fundamental design constraint—additional methods will be added as use cases arise. The limited method set reflects practical usage patterns rather than architectural limitations.
 
@@ -558,8 +591,10 @@ Generic relative path that can represent either a file or directory. Similar to 
 - `Readlink()` — Resolve symlink target
 - `VolumeName()` — Get volume name
 - `Abs()` — Convert to absolute path
-- `Join(elems ...any)` — Join path components
+- `Join(elems...)`, `Join2(a, b)` … `Join5(…)` — Join path components
+- `JoinRelFilepath(…)` and its numbered forms — Join, returning a `RelFilepath`
 - `HasSuffix(suffix)`, `Contains(substr)` — String operations
+- `Chtimes(atime, mtime)` — Change access and modification times
 
 **Example:**
 ```go
@@ -597,8 +632,10 @@ Generic filesystem entry path that can represent either a file or directory. Use
 - `Readlink()` — Resolve symlink target
 - `VolumeName()` — Get volume name (Windows)
 - `Abs()` — Get absolute path
-- `Join(elems ...any)` — Join path components
+- `Join(elems...)`, `Join2(a, b)` … `Join5(…)` — Join path components
+- `JoinDirPath(…)`, `JoinFilepath(…)` and their numbered forms — Join, returning a `DirPath` or `Filepath`
 - `HasSuffix(suffix)`, `Contains(substr)` — String operations
+- `Chtimes(atime, mtime)` — Change access and modification times
 - `EnsureTrailSep()` — Ensure trailing separator
 - `IsLocal()` — Whether the path stays within the directory it is evaluated in, per `filepath.IsLocal` (false for empty, absolute, or anything that leads outside it once cleaned, such as `a/../..`). `PathSegment`, `PathSegments`, `RelPath`, `RelFilepath`, `DirPath` and `Filepath` have it too
 
@@ -684,6 +721,9 @@ Represents a filesystem path as a string with segment operations.
 - `Base()` — Last segment as `PathSegment`
 - `CanWrite()` — Whether a file can be created there (a relative value resolves against the working directory)
 - `IsLocal()` — Whether it stays within the directory it is evaluated in; use `!pss.IsLocal()` to detect a path that leads outside it
+- `Join(elems...)`, `Join2(a, b)` … `Join5(…)` — Join path components
+- `JoinRelFilepath(…)` and its numbered forms — Join, returning a `RelFilepath`
+- `Contains(substr)` — Check substring presence
 
 **Example:**
 ```go
@@ -702,6 +742,7 @@ A single filesystem path component.
 - `HasPrefix(prefix)`, `HasSuffix(suffix)` — String prefix/suffix checks
 - `TrimPrefix(prefix)`, `TrimSuffix(suffix)` — Remove prefix/suffix
 - `Contains(substr)` — Check substring presence
+- `JoinPathSegments(…)`, `JoinRelFilepath(…)` and their numbered forms — Join, returning `PathSegments` or a `RelFilepath`
 
 ### URL Types
 
@@ -715,11 +756,11 @@ Represents a syntactically valid Uniform Resource Locator.
 - `Parse()` — Parse into `*url.URL` for detailed access
 - `GET(client)` — Perform HTTP GET request
 - `HTTPGet(client)` — Perform HTTP GET request (alias)
-- `Join(a, b)`, `Join3(a, b, c)`, `Join4(…)`, `Join5(…)` — Join path elements
+- `Join(elems...)` and its other name `JoinPath(elems...)` — Join any number
+  of path elements, all of one type. Returns `(URL, error)`.
+- `Join2(a, b)`, `Join3(a, b, c)`, `Join4(…)`, `Join5(…)` — Join path elements
   onto the URL; each argument may be a `string`, `URLSegment` or `URLSegments`,
   mixed freely. Returns `(URL, error)`.
-- `StrictJoin(elems...)` and its other name `JoinPath(elems...)` — Join any
-  number of path elements, all of one type. Returns `(URL, error)`.
 
 All URL joins use `url.JoinPath`: they keep the scheme, host and query, use
 `/` on every OS, resolve `.` and `..` within the path, and return an error
@@ -728,7 +769,7 @@ percent-encoded.
 
 ```go
 base := dt.URL("https://example.com")
-u, err := base.Join(dt.URLSegments("api/v1"), dt.URLSegment("users"))
+u, err := base.Join2(dt.URLSegments("api/v1"), dt.URLSegment("users"))
 // u == "https://example.com/api/v1/users"
 ```
 
@@ -771,10 +812,10 @@ Represents URL path segments (parts separated by `/`). Its methods always use
 - `SliceScalar(start, end, sep)` — Get joined scalar with custom separator
 - `LastIndex(sep)` — Find last occurrence of separator
 - `Base()` — Last segment as `URLSegment` (follows `path.Base`)
-- `Join(a, b)`, `Join3(…)`, `Join4(…)`, `Join5(…)` — Join with `path.Join`;
+- `Join(elems...)` and its other name `JoinPath(elems...)` — Join any number
+  of elements, all of one type, with `path.Join`
+- `Join2(a, b)`, `Join3(…)`, `Join4(…)`, `Join5(…)` — Join with `path.Join`;
   each argument may be a `string`, `URLSegment` or `URLSegments`, mixed freely
-- `StrictJoin(elems...)` and its other name `JoinPath(elems...)` — Join any
-  number of elements, all of one type
 
 **Example:**
 ```go
@@ -783,7 +824,7 @@ all := segments.Split()                     // []URLSegment{"api", "v1", "users"
 middle := segments.Slice(1, 3)              // []URLSegment{"v1", "users"}
 scalar := segments.SliceScalar(1, 3, "/")   // "v1/users"
 last := segments.Base()                     // "123"
-joined := segments.Join(dt.URLSegment("posts"), "7") // "api/v1/users/123/posts/7"
+joined := segments.Join2(dt.URLSegment("posts"), "7") // "api/v1/users/123/posts/7"
 ```
 
 #### URLSegment
@@ -794,6 +835,8 @@ A single URL path component, semantically different from a `PathSegment`.
 - `Contains(substr)` — Report whether `substr` is within the segment; `substr`
   may be a `string`, `URLSegment` or `URLSegments` with no cast. Filesystem
   types are a compile error.
+- `JoinURLSegments(elems...)`, `JoinURLSegments2(a, b)` … `JoinURLSegments5(…)`
+  — Join with `path.Join`, returning `URLSegments`
 
 ### Helper Types
 
@@ -1230,6 +1273,43 @@ func example() {
 
 ---
 
+## Join Methods
+
+Every join method family has the same shape:
+
+- `X(elems...)` takes any number of elements, all of one type.
+- `X2(a, b)`, `X3(a, b, c)`, `X4(…)` and `X5(…)` give each argument its own type, so one call can mix types. The number counts the arguments passed, not the receiver.
+
+A family named `Join` returns the receiver's type; a family named after a type, such as `JoinFilepath`, returns that type. The filesystem and tilde types join with `filepath.Join`, and accept a `string`, `PathSegment`, `PathSegments`, `Filename`, `RelFilepath`, `RelPath`, `DirPath`, `Filepath` or `EntryPath`. The URL types accept a `string`, `URLSegment` or `URLSegments`.
+
+| Receiver         | Families                                |
+|------------------|-----------------------------------------|
+| `DirPath`        | `Join`, `JoinFilepath`, `JoinEntryPath` |
+| `Filepath`       | `Join`                                  |
+| `EntryPath`      | `Join`, `JoinDirPath`, `JoinFilepath`   |
+| `RelPath`        | `Join`, `JoinRelFilepath`               |
+| `PathSegments`   | `Join`, `JoinRelFilepath`               |
+| `PathSegment`    | `JoinPathSegments`, `JoinRelFilepath`   |
+| `TildeDirPath`   | `Join`                                  |
+| `TildeEntryPath` | `Join`                                  |
+| `URL`            | `Join` (also named `JoinPath`)          |
+| `URLSegments`    | `Join` (also named `JoinPath`)          |
+| `URLSegment`     | `JoinURLSegments`                       |
+
+```go
+dir := dt.DirPath("/home/user")
+src := dir.Join("src", "main")                                   // DirPath
+cfg := dir.JoinFilepath2(dt.PathSegment(".config"), dt.Filename("app.json")) // Filepath
+rel := dt.PathSegments("docs").JoinRelFilepath("index.md")      // RelFilepath
+```
+
+### Breaking changes in v0.9.0
+
+- `DirPath`, `Filepath`, `EntryPath` and `RelPath`: `Join(elems ...any)` became `Join[S](elems ...S)`. A call that mixes argument types moves to `Join2`…`Join5`.
+- `EntryPath`, `DirPath`, `RelPath`, `PathSegment` and `PathSegments`: `Contains(any)` became generic. It no longer accepts a `fmt.Stringer`; pass `x.String()` instead.
+- `URL` and `URLSegments`: the two-argument `Join(a, b)` became `Join2(a, b)`, `Join` became variadic, and `StrictJoin` was removed in favor of `Join`.
+- `Stat`, `FSStat` and `Chtimes` accept a `string` or a go-dt path type instead of any `~string` type.
+
 ## Type-Safe Join Functions
 
 `dt` provides generic join functions for safely combining path and URL components with type preservation. The filesystem and path segment functions accept any string-like types; the URL functions accept only `string` and the URL types.
@@ -1293,7 +1373,7 @@ func buildPaths() {
 
     // Join accepts any string-like types
     subDir := dt.DirPathJoin(baseDir, "projects")
-    configFile := dt.FilepathJoin(baseDir, "config.json")
+    configFile := dt.FilepathJoin(baseDir, "config.json") // or baseDir.JoinFilepath("config.json")
 
     // Fixed-arity versions for multiple components
     logFile := dt.FilepathJoin3(baseDir, "logs", "app.log")
@@ -1383,15 +1463,17 @@ end:
 
 ```go
 func CanWrite(path dt.EntryPath) (bool, error)
-func Stat(path dt.EntryPath) (os.FileInfo, error)
+func Stat[T pathPart](entry T) (os.FileInfo, error)       // also FSStat(fileSys, entry)
 func StatFile(path dt.Filepath) (os.FileInfo, error)
 func StatDir(path dt.DirPath) (os.FileInfo, error)
 ```
 
+`pathPart` is a `string` or any go-dt path type. Each path type also has `Stat` and `Chtimes` methods; the functions serve generic code, which can't call those methods through a union constraint.
+
 ### File Time Operations
 
 ```go
-func Chtimes(path dt.EntryPath, atime, mtime time.Time) error
+func Chtimes[T pathPart](path T, atime, mtime time.Time) error
 func ChangeFileTimes(path dt.Filepath, atime, mtime time.Time) error
 func ChangeDirTimes(path dt.DirPath, atime, mtime time.Time) error
 ```

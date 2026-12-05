@@ -57,30 +57,10 @@ func (ep EntryPath) HasSuffix(suffix DirPath) bool {
 	return strings.HasSuffix(string(ep), string(suffix))
 }
 
-// Contains checks if ep contains the given substring.
-// Accepts: string, DirPath, Filepath, EntryPath, PathSegment, or fmt.Stringer
-// Panics on unsupported types.
-func (ep EntryPath) Contains(substr any) bool {
-	var s string
-
-	switch v := substr.(type) {
-	case string:
-		s = v
-	case DirPath:
-		s = string(v)
-	case Filepath:
-		s = string(v)
-	case EntryPath:
-		s = string(v)
-	case PathSegment:
-		s = string(v)
-	case interface{ String() string }:
-		s = v.String()
-	default:
-		panic("EntryPath.Contains: unsupported type")
-	}
-
-	return strings.Contains(string(ep), s)
+// Contains reports whether substr is within ep. substr may be a string or
+// any go-dt path type; any other type is a compile error.
+func (ep EntryPath) Contains[S pathPart](substr S) bool {
+	return strings.Contains(string(ep), string(substr))
 }
 
 func (ep EntryPath) VolumeName() VolumeName {

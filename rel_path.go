@@ -64,11 +64,10 @@ func (rp RelPath) HasSuffix(suffix DirPath) bool {
 	return strings.HasSuffix(string(rp), string(suffix))
 }
 
-// Contains checks if ep contains the given substring.
-// Accepts: string, DirPath, Filepath, RelPath, PathSegment, or fmt.Stringer
-// Panics on unsupported types.
-func (rp RelPath) Contains(substr any) bool {
-	return EntryPath(rp).Contains(substr)
+// Contains reports whether substr is within rp. substr may be a string or
+// any go-dt path type; any other type is a compile error.
+func (rp RelPath) Contains[S pathPart](substr S) bool {
+	return strings.Contains(string(rp), string(substr))
 }
 
 func (rp RelPath) VolumeName() VolumeName {
@@ -78,10 +77,6 @@ func (rp RelPath) VolumeName() VolumeName {
 func (rp RelPath) Abs() (RelPath, error) {
 	entry, err := filepath.Abs(string(rp))
 	return RelPath(entry), err
-}
-
-func (rp RelPath) Join(elems ...any) RelPath {
-	return RelPath(EntryPath(rp).Join(elems...))
 }
 
 func (rp RelPath) RelFilepath() RelFilepath {

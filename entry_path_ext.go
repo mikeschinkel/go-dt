@@ -2,7 +2,6 @@ package dt
 
 import (
 	"errors"
-	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -59,32 +58,6 @@ func (ep EntryPath) Status(flags ...EntryStatusFlags) (status EntryStatus, err e
 
 end:
 	return status, err
-}
-
-func (ep EntryPath) Join(elems ...any) EntryPath {
-	ss := make([]string, 0, len(elems)+1)
-	ss = append(ss, string(ep))
-	for _, part := range elems {
-		switch s := part.(type) {
-		case string:
-			ss = append(ss, s)
-		case EntryPath:
-			ss = append(ss, string(s))
-		case DirPath:
-			ss = append(ss, string(s))
-		case Filepath:
-			ss = append(ss, string(s))
-		case RelFilepath:
-			ss = append(ss, string(s))
-		case PathSegment:
-			ss = append(ss, string(s))
-		case PathSegments:
-			ss = append(ss, string(s))
-		default:
-			ss = append(ss, fmt.Sprintf("%s", part))
-		}
-	}
-	return EntryPath(filepath.Join(ss...))
 }
 
 // EnsureTrailSep returns ep with exactly one trailing path separator

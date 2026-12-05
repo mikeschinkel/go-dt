@@ -199,38 +199,39 @@ func TestDirPath_Base(t *testing.T) {
 }
 
 func TestDirPath_Join(t *testing.T) {
+	dp := dt.DirPath(filepath.Join("a", "b"))
 	tests := []struct {
-		name  string
-		dp    dt.DirPath
-		elems []any
-		want  dt.DirPath
+		name string
+		got  dt.DirPath
+		want dt.DirPath
 	}{
-		{name: "joins elems", dp: dt.DirPath(filepath.Join("a", "b")), elems: []any{"c", dt.PathSegment("d")}, want: dt.DirPath(filepath.Join("a", "b", "c", "d"))},
+		{name: "one element", got: dp.Join("c"), want: dt.DirPath(filepath.Join("a", "b", "c"))},
+		{name: "mixed types", got: dp.Join2("c", dt.PathSegment("d")), want: dt.DirPath(filepath.Join("a", "b", "c", "d"))},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := tt.dp.Join(tt.elems...); got != tt.want {
-				t.Fatalf("Join() = %q, want %q", got, tt.want)
+			if tt.got != tt.want {
+				t.Fatalf("Join() = %q, want %q", tt.got, tt.want)
 			}
 		})
 	}
 }
 
 func TestDirPath_Contains(t *testing.T) {
+	dp := dt.DirPath(filepath.Join("a", "b", "c"))
 	tests := []struct {
 		name string
-		dp   dt.DirPath
-		part any
+		got  bool
 		want bool
 	}{
-		{name: "contains string", dp: dt.DirPath(filepath.Join("a", "b", "c")), part: "b", want: true},
-		{name: "not contains", dp: dt.DirPath(filepath.Join("a", "b", "c")), part: "z", want: false},
-		{name: "contains dirpath", dp: dt.DirPath(filepath.Join("a", "b", "c")), part: dt.DirPath("b"), want: true},
+		{name: "contains string", got: dp.Contains("b"), want: true},
+		{name: "not contains", got: dp.Contains("z"), want: false},
+		{name: "contains dirpath", got: dp.Contains(dt.DirPath("b")), want: true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := tt.dp.Contains(tt.part); got != tt.want {
-				t.Fatalf("Contains(%v) = %v, want %v", tt.part, got, tt.want)
+			if tt.got != tt.want {
+				t.Fatalf("Contains() = %v, want %v", tt.got, tt.want)
 			}
 		})
 	}

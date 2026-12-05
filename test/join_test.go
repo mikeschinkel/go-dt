@@ -76,30 +76,18 @@ func TestFilepathJoin(t *testing.T) {
 
 func TestDirPathMethodJoin(t *testing.T) {
 	tests := []struct {
-		name  string
-		dp    dt.DirPath
-		elems []any
-		want  dt.DirPath
+		name string
+		got  dt.DirPath
+		want dt.DirPath
 	}{
-		{
-			name:  "join with string",
-			dp:    dt.DirPath("/usr/local"),
-			elems: []any{"bin"},
-			want:  dt.DirPath("/usr/local/bin"),
-		},
-		{
-			name:  "join with multiple elements",
-			dp:    dt.DirPath("/home"),
-			elems: []any{"user", "documents"},
-			want:  dt.DirPath("/home/user/documents"),
-		},
+		{name: "join with string", got: dt.DirPath("/usr/local").Join("bin"), want: dt.DirPath("/usr/local/bin")},
+		{name: "join with multiple elements", got: dt.DirPath("/home").Join("user", "documents"), want: dt.DirPath("/home/user/documents")},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := tt.dp.Join(tt.elems...)
-			if got != tt.want {
-				t.Errorf("DirPath.Join() = %v, want %v", got, tt.want)
+			if tt.got != tt.want {
+				t.Errorf("DirPath.Join() = %v, want %v", tt.got, tt.want)
 			}
 		})
 	}

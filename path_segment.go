@@ -8,8 +8,10 @@ import (
 
 type PathSegment string
 
-func (ps PathSegment) Contains(part any) bool {
-	return EntryPath(ps).Contains(part)
+// Contains reports whether substr is within ps. substr may be a string or
+// any go-dt path type; any other type is a compile error.
+func (ps PathSegment) Contains[S pathPart](substr S) bool {
+	return strings.Contains(string(ps), string(substr))
 }
 
 // IsLocal reports whether ps stays within the directory it is evaluated in;

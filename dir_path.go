@@ -108,12 +108,10 @@ func (dp DirPath) Base() PathSegment {
 	return PathSegment(filepath.Base(string(dp)))
 }
 
-func (dp DirPath) Contains(part any) bool {
-	return EntryPath(dp).Contains(part)
-}
-
-func (dp DirPath) Join(elems ...any) DirPath {
-	return DirPath(EntryPath(dp).Join(elems...))
+// Contains reports whether substr is within dp. substr may be a string or
+// any go-dt path type; any other type is a compile error.
+func (dp DirPath) Contains[S pathPart](substr S) bool {
+	return strings.Contains(string(dp), string(substr))
 }
 
 func (dp DirPath) Clean() DirPath {

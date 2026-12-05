@@ -8,7 +8,10 @@ func FSReadFile(fileSys fs.FS, fp Filepath) ([]byte, error) {
 	return fs.ReadFile(fileSys, string(fp))
 }
 
-func FSStat[T ~string](fileSys fs.FS, entry T) (fs.FileInfo, error) {
+// FSStat returns the fs.FileInfo for entry in fileSys, as fs.Stat does. It
+// accepts a string or any go-dt path type; for a single value, the Stat method
+// on that type, given fileSys, does the same.
+func FSStat[T pathPart](fileSys fs.FS, entry T) (fs.FileInfo, error) {
 	return fs.Stat(fileSys, string(entry))
 }
 func FSStatFile(fileSys fs.FS, fp Filepath) (fs.FileInfo, error) {

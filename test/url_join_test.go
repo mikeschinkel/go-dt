@@ -68,13 +68,13 @@ func TestURL_Join(t *testing.T) {
 		got  dt.URL
 		want dt.URL
 	}{
-		{name: "Join mixes URLSegments and URLSegment", got: join(base.Join(segs, seg)), want: "https://x.com/api/v1/users"},
+		{name: "Join2 mixes URLSegments and URLSegment", got: join(base.Join2(segs, seg)), want: "https://x.com/api/v1/users"},
 		{name: "Join3 mixes all three types", got: join(base.Join3(segs, seg, "123")), want: "https://x.com/api/v1/users/123"},
 		{name: "Join4", got: join(base.Join4("a", seg, segs, "b")), want: "https://x.com/a/users/api/v1/b"},
 		{name: "Join5", got: join(base.Join5("a", "b", "c", "d", "e")), want: "https://x.com/a/b/c/d/e"},
-		{name: "StrictJoin one type", got: join(base.StrictJoin(seg, dt.URLSegment("123"))), want: "https://x.com/users/123"},
-		{name: "JoinPath is StrictJoin", got: join(base.JoinPath(segs, dt.URLSegments("users"))), want: "https://x.com/api/v1/users"},
-		{name: "StrictJoin single element", got: join(base.StrictJoin("a")), want: "https://x.com/a"},
+		{name: "Join one type", got: join(base.Join(seg, dt.URLSegment("123"))), want: "https://x.com/users/123"},
+		{name: "JoinPath is Join", got: join(base.JoinPath(segs, dt.URLSegments("users"))), want: "https://x.com/api/v1/users"},
+		{name: "Join single element", got: join(base.Join("a")), want: "https://x.com/a"},
 		{name: "dot-dot resolved in path", got: join(dt.URL("https://x.com/a").JoinPath("../b")), want: "https://x.com/b"},
 		{name: "dot-dot cannot climb above host", got: join(base.Join("..", "b")), want: "https://x.com/b"},
 		{name: "backslash stays in segment", got: join(base.Join(`a\b`, "c")), want: `https://x.com/a%5Cb/c`},
@@ -97,12 +97,12 @@ func TestURLSegments_Join(t *testing.T) {
 		got  dt.URLSegments
 		want dt.URLSegments
 	}{
-		{name: "Join mixes types", got: segs.Join(seg, "123"), want: "api/v1/users/123"},
+		{name: "Join2 mixes types", got: segs.Join2(seg, "123"), want: "api/v1/users/123"},
 		{name: "Join3", got: segs.Join3(seg, dt.URLSegments("x/y"), "z"), want: "api/v1/users/x/y/z"},
 		{name: "Join4", got: segs.Join4("a", "b", "c", "d"), want: "api/v1/a/b/c/d"},
 		{name: "Join5", got: segs.Join5("a", "b", "c", "d", seg), want: "api/v1/a/b/c/d/users"},
-		{name: "StrictJoin", got: segs.StrictJoin(seg, dt.URLSegment("123")), want: "api/v1/users/123"},
-		{name: "JoinPath is StrictJoin", got: segs.JoinPath("a", "b"), want: "api/v1/a/b"},
+		{name: "Join one type", got: segs.Join(seg, dt.URLSegment("123")), want: "api/v1/users/123"},
+		{name: "JoinPath is Join", got: segs.JoinPath("a", "b"), want: "api/v1/a/b"},
 		{name: "dot-dot resolved", got: segs.Join("..", "v2"), want: "api/v2"},
 		{name: "backslash is not a separator", got: segs.Join(`a\b`, "c"), want: `api/v1/a\b/c`},
 	}
@@ -176,10 +176,10 @@ func TestURLJoin_BadBase(t *testing.T) {
 		{name: "URLJoin4", err: joinErr(dt.URLJoin4(bad, "a", "b", "c"))},
 		{name: "URLJoin5", err: joinErr(dt.URLJoin5(bad, "a", "b", "c", "d"))},
 		{name: "URL.Join", err: joinErr(dt.URL(bad).Join("a", "b"))},
+		{name: "URL.Join2", err: joinErr(dt.URL(bad).Join2("a", dt.URLSegment("b")))},
 		{name: "URL.Join3", err: joinErr(dt.URL(bad).Join3("a", "b", "c"))},
 		{name: "URL.Join4", err: joinErr(dt.URL(bad).Join4("a", "b", "c", "d"))},
 		{name: "URL.Join5", err: joinErr(dt.URL(bad).Join5("a", "b", "c", "d", "e"))},
-		{name: "URL.StrictJoin", err: joinErr(dt.URL(bad).StrictJoin("a"))},
 		{name: "URL.JoinPath", err: joinErr(dt.URL(bad).JoinPath("a"))},
 	}
 	for _, c := range checks {

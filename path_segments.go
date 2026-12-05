@@ -113,8 +113,10 @@ func (pss PathSegments) Normalize() PathSegments {
 	return pss
 }
 
-func (pss PathSegments) Contains(part any) bool {
-	return EntryPath(pss).Contains(part)
+// Contains reports whether substr is within pss. substr may be a string or
+// any go-dt path type; any other type is a compile error.
+func (pss PathSegments) Contains[S pathPart](substr S) bool {
+	return strings.Contains(string(pss), string(substr))
 }
 
 func (pss PathSegments) ErrKV() ErrKV {

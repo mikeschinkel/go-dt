@@ -27,6 +27,17 @@ func Join5[T1, T2, T3, T4, T5 joinable](a T1, b T2, c T3, d T4, e T5) T1 {
 	return T1(filepath.Join(string(a), string(b), string(c), string(d), string(e)))
 }
 
+// pathPart is what the filesystem and tilde types' Join and Contains methods
+// accept as an element: a string or any go-dt path type, without a cast.
+type pathPart interface {
+	string | PathSegment | PathSegments | Filename | RelFilepath | RelPath | DirPath | Filepath | EntryPath
+}
+
+// filepathJoin joins base and elems with filepath.Join.
+func filepathJoin(base string, elems ...string) string {
+	return filepath.Join(append([]string{base}, elems...)...)
+}
+
 func DirPathJoin[T1, T2 ~string](a T1, b T2) DirPath {
 	return DirPath(filepath.Join(string(a), string(b)))
 }

@@ -1,0 +1,42 @@
+# Verification suite for E-2750 — convert go-dt's generic functions and
+# any-taking methods to generic methods, and narrow Stat, FSStat and Chtimes.
+# DO NOT EDIT unless you ARE E-2750. See .endless/tasks/CLAUDE.md.
+schema = 1
+task   = "E-2750"
+
+# This task's own tests first, as a fail-fast check.
+[[check]]
+name   = "test module tests, including the join, Contains and Chtimes tests"
+runner = "gotest"
+dir    = "test"
+paths  = ["./..."]
+
+[[check]]
+name   = "the six new test functions ran rather than skipped"
+sh     = "cd test && go test -count=1 -v -run 'TestPathJoinMethods$|TestPathJoinMethodResultTypes|TestURLSegment_JoinURLSegments|TestPathContains|TestChtimesMethods|TestGenericFunctionsFromGenericCode' . 2>&1 | grep -cE '^--- PASS: Test'"
+equals = "6"
+
+[[check]]
+name   = "each compile-fail case is rejected: Join, Contains, Stat and Chtimes on non-path types, and the URL cases"
+sh     = "cd test && go test -c -o /dev/null -tags compilefail -gcflags=-e . 2>&1 | grep -c 'does not satisfy'"
+equals = "8"
+
+[[check]]
+name   = "root module tests"
+runner = "gotest"
+paths  = ["./..."]
+
+[[check]]
+name   = "every module's tests pass with GOWORK=off"
+sh     = "GOWORK=off just test >/dev/null 2>&1 && echo ok"
+equals = "ok"
+
+[[check]]
+name   = "the examples build"
+sh     = "GOWORK=off just examples >/dev/null 2>&1 && echo ok"
+equals = "ok"
+
+[[check]]
+name   = "just lint reports 0 issues in every module"
+sh     = "GOWORK=off just lint 2>&1 | grep -c '^0 issues\\.$'"
+equals = "10"

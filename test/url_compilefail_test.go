@@ -15,7 +15,7 @@ func compileFailURLContains() bool {
 }
 
 func compileFailURLJoin() {
-	_, _ = dt.URL("https://x.com").Join(dt.DirPath("a"), "b")
+	_, _ = dt.URL("https://x.com").Join2(dt.DirPath("a"), "b")
 }
 
 func compileFailURLSegmentsJoin() dt.URLSegments {
