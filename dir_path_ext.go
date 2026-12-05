@@ -32,6 +32,8 @@ func (dp DirPath) EnsureTrailSep() DirPath {
 	return DirPath(EntryPath(dp).EnsureTrailSep())
 }
 
+// CanWrite reports whether a file can be created in dp, or whether dp can be
+// written when it names an existing file, under CanWrite's contract.
 func (dp DirPath) CanWrite() (bool, error) {
 	return CanWrite(EntryPath(dp))
 }

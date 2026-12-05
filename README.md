@@ -719,7 +719,7 @@ Represents a filesystem path as a string with segment operations.
 - `SliceScalar(start, end)` — Get joined substring of segments without intermediate allocations
 - `LastIndex(sep)` — Find last occurrence of separator
 - `Base()` — Last segment as `PathSegment`
-- `CanWrite()` — Whether a file can be created there (a relative value resolves against the working directory)
+- `CanWrite()` — Whether an existing file can be opened for writing, or a file can be created there; a missing parent directory returns an error matching `ErrDirNotExist` (a relative value resolves against the working directory)
 - `IsLocal()` — Whether it stays within the directory it is evaluated in; use `!pss.IsLocal()` to detect a path that leads outside it
 - `Join(elems...)`, `Join2(a, b)` … `Join5(…)` — Join path components
 - `JoinRelFilepath(…)` and its numbered forms — Join, returning a `RelFilepath`

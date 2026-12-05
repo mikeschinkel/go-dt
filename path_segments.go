@@ -17,9 +17,10 @@ func (pss PathSegments) Base() PathSegment {
 	return PathSegment(filepath.Base(string(pss)))
 }
 
-// CanWrite reports whether a file can be created at pss, as CanWrite does for
-// an EntryPath. A relative pss is resolved against the current working
-// directory.
+// CanWrite reports whether pss can be written, under CanWrite's contract: an
+// existing file is tested by opening it for writing, and a directory or a
+// missing path by whether a file can be created there. A relative pss is
+// resolved against the current working directory.
 func (pss PathSegments) CanWrite() (bool, error) {
 	return CanWrite(EntryPath(pss))
 }

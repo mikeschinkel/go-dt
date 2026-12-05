@@ -1,0 +1,32 @@
+# Verification suite for E-2745 — fix CanWrite's answer for existing files
+# and settle its answer for a missing parent directory.
+# DO NOT EDIT unless you ARE E-2745. See .endless/tasks/CLAUDE.md.
+schema = 1
+task   = "E-2745"
+
+# This task's own tests first, as a fail-fast check.
+[[check]]
+name   = "all six TestCanWrite cases ran rather than skipped"
+sh     = "cd test && go test -count=1 -v -run 'TestCanWrite$' . 2>&1 | grep -c -- '--- PASS: TestCanWrite/'"
+equals = "6"
+
+[[check]]
+name   = "go-dt builds for Windows, where the read-only attribute is checked"
+sh     = "GOOS=windows go build ./... && echo ok"
+equals = "ok"
+
+[[check]]
+name   = "test module tests"
+runner = "gotest"
+dir    = "test"
+paths  = ["./..."]
+
+[[check]]
+name   = "root module tests"
+runner = "gotest"
+paths  = ["./..."]
+
+[[check]]
+name   = "just lint reports 0 issues in every module"
+sh     = "GOWORK=off just lint 2>&1 | grep -c '^0 issues\\.$'"
+equals = "10"
