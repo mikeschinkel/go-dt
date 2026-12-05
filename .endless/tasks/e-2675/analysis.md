@@ -1,0 +1,5 @@
+- **Why drop the prefix:** an Args type describes the kind of value, not the act of parsing it. For dt.VersionConstraint, Mike chose VersionConstraintArgs over ParseVersionConstraintArgs because both Matches and ParseVersionConstraint use those args. The existing Parse*Args names are inconsistent with that choice.
+- **Eight, not nine:** E-2708 removed `semver.go`, which held `ParseSemVerArgs`, so that type no longer exists.
+- **Clean break, no deprecated aliases (Mike, Q1: A):** go-dt is pre-v1.0, and no go-pkgs module outside go-dt uses the old names. Aliases would protect only hypothetical outside users, and they would add eight more exported names to godoc and autocomplete until v1.0.
+- **No collisions:** none of the eight new names exists in go-dt or its nested modules.
+- **Baseline:** go-dt already meets the go-pkgs baseline (Go 1.27, golangci-lint v2.15.0, the `.endless` exclusion in the release notes, and the gitignore entries), so this task needs no baseline work.
