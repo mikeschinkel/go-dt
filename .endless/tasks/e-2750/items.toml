@@ -41,17 +41,12 @@ statement = "DirPath, Filepath, EntryPath, RelPath and RelFilepath each have Cht
 [[item]]
 id = "P8"
 kind = "deliverable"
-statement = "The exported functions Join, Join3, Join4, Join5, Stat, StatFile, StatDir, FSStat, FSStatFile, FSStatDir, Chtimes, ChangeFileTimes, ChangeDirTimes, ToTilde, DirPathToTilde, FilepathToTilde, EntryPathToTilde and TrimTilde, and the joinable constraint, no longer exist"
-
-[[item]]
-id = "P9"
-kind = "deliverable"
-statement = "ToTilde and TrimTilde logic lives in unexported toTilde and trimTilde, called by the existing ToTilde and TrimTilde methods, and panic messages name the method rather than dt.ToTilde()"
+statement = "Stat, FSStat and Chtimes take a pathPart type parameter instead of ~string, so a URL, GitRef or other non-path string type is a compile error"
 
 [[item]]
 id = "P10"
 kind = "deliverable"
-statement = "Every in-repo caller of a removed function or changed method, including the test module, tilde_test.go and examples, uses the new API"
+statement = "Every in-repo caller of a changed method or constraint, including the test module and examples, uses the new API"
 
 [[item]]
 id = "P11"
@@ -68,7 +63,7 @@ verify = "cd test && go test ./..."
 [[item]]
 id = "P13"
 kind = "deliverable"
-statement = "A compile-fail test shows DirPath.Join and DirPath.Contains reject an int argument, and the URL compile-fail case uses Join2"
+statement = "A compile-fail test shows DirPath.Join, DirPath.Contains, Stat and Chtimes reject a non-path argument, and the URL compile-fail case uses Join2"
 
 [[item]]
 id = "P14"
@@ -79,12 +74,12 @@ verify = "go build ./... && go vet ./... && golangci-lint run in each module"
 [[item]]
 id = "P15"
 kind = "deliverable"
-statement = "README describes the join families, generic Contains, Chtimes methods and URL Join/Join2..Join5/JoinPath, drops StrictJoin, and replaces the Go 1.25 generics passage"
+statement = "README describes the join families, generic Contains, Chtimes methods and URL Join/Join2..Join5/JoinPath, drops StrictJoin, replaces the Go 1.25 generics passage, and shows that generic code calls the generic functions because it cannot call a method through a union constraint"
 
 [[item]]
 id = "P16"
 kind = "deliverable"
-statement = "README lists each removed function with its replacement method, for go-dt v0.9.0's release notes"
+statement = "README lists, for go-dt v0.9.0's release notes, each breaking change: Join(...any) and Contains(any) becoming generic, URL and URLSegments Join becoming Join2, StrictJoin's removal, and the narrowed Stat, FSStat and Chtimes constraints"
 
 [[item]]
 id = "P17"
@@ -100,3 +95,13 @@ statement = "Does not change SplitSegments, IndexSegments, SliceSegments, SliceS
 id = "P19"
 kind = "exclusion"
 statement = "Does not update callers in other repositories; they move when they upgrade to go-dt v0.9.0"
+
+[[item]]
+id = "P20"
+kind = "exclusion"
+statement = "Removes no exported function: Join..Join5, Stat, StatFile, StatDir, FSStat, FSStatFile, FSStatDir, Chtimes, ChangeFileTimes, ChangeDirTimes, ToTilde, DirPathToTilde, FilepathToTilde, EntryPathToTilde and TrimTilde all stay"
+
+[[item]]
+id = "P21"
+kind = "exclusion"
+statement = "Does not change the constraints of ToTilde, TrimTilde or Join..Join5, which already name only go-dt path types"
