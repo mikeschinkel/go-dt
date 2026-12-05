@@ -5,11 +5,7 @@
   - give the filesystem and URL types different shapes, so `Join` means two things;
   - keep `Join(...any)`, which joins a non-path value through `%s` when the program runs instead of rejecting it when it compiles.
 - **Functions named after their result type (Q2: B).** `FilepathJoin(dir, name)` and its siblings stay, so several hundred call sites are untouched. Methods named after the result, such as `dir.JoinFilepath(name)`, are added alongside them so calls can chain. Accepted cost: the methods repeat what the functions do. The receiver table limits them to the receivers each function family is called with.
-- **Covered functions (Q3: A).** These are removed rather than kept or deprecated, so each operation has one spelling and no exported generic accepts any `~string`:
-  - the `Join`…`Join5` functions, `Stat`, `FSStat`, `Chtimes` and `ToTilde`/`TrimTilde`;
-  - their per-type wrappers, including `FSStatFile`/`FSStatDir`, which call `FSStat`.
-
-  No caller in Mike's repos uses them outside go-dt.
+- **Covered functions (Q3: A, then Q4: C).** Mike first chose to remove the functions the methods cover. During the work it turned out that the non-generic wrappers have outside callers: go-fsfix calls `ChangeFileTimes`, and gomion, go-nextver, doctool and go-doterr call the `*ToTilde` wrappers. My planning search had only looked for the generic names. Mike then asked why the generic functions should go. Generic code needs them: a type-parameter value can't call a method through a union constraint. So no exported function is removed. Instead, `Stat`, `FSStat` and `Chtimes` narrow from `~string` to `pathPart`, which makes `dt.Stat(dt.URL(…))` a compile error; no caller in Mike's repos passes a non-path type. `ToTilde`, `TrimTilde` and `Join`…`Join5` already constrain to go-dt path types, so they stay as they are.
 - **Methods that take `any` are in scope.** Mike said so. The five `Contains(any)` methods become generic, like E-2743's `URLSegment.Contains`. Dropping `fmt.Stringer` support is forced, because Go can't put an interface with methods into a type list. A caller passing a Stringer gets a compile error rather than a panic when the program runs, and fixes it by writing `.String()`.
 
 ## Decided without asking (listed to Mike)
