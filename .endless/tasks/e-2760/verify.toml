@@ -1,0 +1,32 @@
+# Verification suite for E-2760 — add go-dt's CLAUDE.md importing AGENTS.md.
+# DO NOT EDIT unless you ARE E-2760. See .endless/tasks/CLAUDE.md.
+#
+# The task changes only two Markdown files, so no native Go test covers it;
+# every check is an sh check against the committed tree.
+schema = 1
+task   = "E-2760"
+
+[[check]]
+name   = "CLAUDE.md is tracked"
+sh     = "git ls-files CLAUDE.md"
+equals = "CLAUDE.md"
+
+[[check]]
+name   = "CLAUDE.md's entire content is the line @AGENTS.md"
+sh     = "cat CLAUDE.md"
+equals = "@AGENTS.md"
+
+[[check]]
+name   = "AGENTS.md no longer asks for Conventional Commit subjects"
+sh     = "grep -n -i -e 'conventional commit' -e 'feat:' -e 'chore:' AGENTS.md || true"
+equals = ""
+
+[[check]]
+name   = "AGENTS.md points commit subjects to Endless's convention and endless guide"
+sh     = "grep -c -F -- \"- Commit subjects follow Endless's convention; see \\`endless guide\\`.\" AGENTS.md"
+equals = "1"
+
+[[check]]
+name   = "AGENTS.md changes by exactly that one line against main"
+sh     = "git diff --numstat main...HEAD -- AGENTS.md"
+equals = "1\t1\tAGENTS.md"

@@ -28,7 +28,7 @@
 - Prefer table-driven tests; use temporary dirs via helpers in `dtx` when available.
 
 ## Commit & Pull Request Guidelines
-- Follow the existing Conventional Commit style seen in history (`feat:`, `fix:`, `chore:`); scope names optional but encouraged for modules.
+- Commit subjects follow Endless's convention; see `endless guide`.
 - PRs should explain motivation, summarize behavioral changes, and list validation (`just test`, `just lint`, etc.).
 - Link related issues/ADRs and include repro steps or logs when fixing bugs; screenshots only when UI output is relevant (rare here).
 - Keep changes focused; cross-module edits should note downstream impact on domain types and semantics.
