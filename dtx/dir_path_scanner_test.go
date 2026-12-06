@@ -9,15 +9,27 @@ import (
 	"github.com/mikeschinkel/go-dt"
 )
 
+// scanFixtureDirs are the directories newScanFixture fills; the last three are
+// the ones the skip test skips.
+var scanFixtureDirs = []string{"a", "b/c", "b/d/e", "z", ".git/objects", "vendor/x", "node_modules/y"}
+
+const (
+	scanFixtureFilesPerDir = 10
+	// scanFixtureFiles is every file in the fixture, and scanFixtureFilesSkipped
+	// is what remains once .git, vendor and node_modules are skipped. Checking
+	// exact counts fails a walk that stops before reaching every depth.
+	scanFixtureFiles        = 7 * scanFixtureFilesPerDir
+	scanFixtureFilesSkipped = 4 * scanFixtureFilesPerDir
+)
+
 // newScanFixture builds a nested tree with enough files to expose ordering
 // issues, plus .git, vendor and node_modules directories for skip tests, so
 // the test does not depend on what exists on the machine running it.
 func newScanFixture(t *testing.T) dt.DirPath {
 	t.Helper()
 	root := t.TempDir()
-	dirs := []string{"a", "b/c", "b/d/e", "z", ".git/objects", "vendor/x", "node_modules/y"}
-	for _, dir := range dirs {
-		for i := 0; i < 10; i++ {
+	for _, dir := range scanFixtureDirs {
+		for i := 0; i < scanFixtureFilesPerDir; i++ {
 			path := filepath.Join(root, dir, fmt.Sprintf("file%02d.txt", i))
 			err := os.MkdirAll(filepath.Dir(path), 0o755)
 			if err != nil {
@@ -49,8 +61,8 @@ func TestDirPathScanner_Determinism(t *testing.T) {
 		t.Fatalf("First scan failed: %v", err)
 	}
 
-	if len(baseline) == 0 {
-		t.Fatal("Scan returned no files - test directory may not exist or be empty")
+	if len(baseline) != scanFixtureFiles {
+		t.Fatalf("Scan found %d files, want %d", len(baseline), scanFixtureFiles)
 	}
 
 	t.Logf("Baseline scan found %d files", len(baseline))
@@ -118,8 +130,8 @@ func TestDirPathScanner_DeterminismWithSkips(t *testing.T) {
 		t.Fatalf("First scan failed: %v", err)
 	}
 
-	if len(baseline) == 0 {
-		t.Fatal("Scan returned no files")
+	if len(baseline) != scanFixtureFilesSkipped {
+		t.Fatalf("Scan with skips found %d files, want %d", len(baseline), scanFixtureFilesSkipped)
 	}
 
 	t.Logf("Baseline scan with skips found %d files", len(baseline))

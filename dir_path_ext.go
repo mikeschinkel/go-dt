@@ -4,6 +4,7 @@ import (
 	"io/fs"
 	"iter"
 	"os"
+	"path"
 	"path/filepath"
 )
 
@@ -65,6 +66,9 @@ func (dp DirPath) Walk() iter.Seq2[DirEntry, error] {
 // at "." and yields all entries as DirEntry values together with any per-entry
 // errors encountered.
 //
+// WalkFS names entries within fsys with slash separators, as io/fs requires on
+// every OS, and gives each DirEntry a Rel that uses the OS path separator.
+//
 // This implementation is non-recursive and uses fs.ReadDir internally so that
 // it can correctly honor the iterator contract: once the caller stops
 // iteration (yield returns false), WalkFS will not call yield again.
@@ -90,7 +94,7 @@ func (dp DirPath) WalkFS(fsys fs.FS) iter.Seq2[DirEntry, error] {
 			if s.entries == nil {
 				ents, err := fs.ReadDir(fsys, s.dir)
 				if err != nil {
-					entry := NewDirEntryWithSkipDir(dp, RelPath(s.dir), &skipDir)
+					entry := NewDirEntryWithSkipDir(dp, RelPath(filepath.FromSlash(s.dir)), &skipDir)
 					skipDir = false
 					if !yield(entry, err) {
 						return
@@ -115,15 +119,16 @@ func (dp DirPath) WalkFS(fsys fs.FS) iter.Seq2[DirEntry, error] {
 			de := s.entries[s.i]
 			s.i++
 
-			// Construct the relative path for this entry.
+			// Construct the entry's name within fsys, which io/fs requires to
+			// use slash separators on every OS.
 			var rel string
 			if s.dir == "." {
 				rel = de.Name()
 			} else {
-				rel = filepath.Join(s.dir, de.Name())
+				rel = path.Join(s.dir, de.Name())
 			}
 
-			entry := NewDirEntryWithSkipDir(dp, RelPath(rel), &skipDir)
+			entry := NewDirEntryWithSkipDir(dp, RelPath(filepath.FromSlash(rel)), &skipDir)
 			entry.Entry = de
 
 			skipDir = false

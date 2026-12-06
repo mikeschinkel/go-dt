@@ -2,6 +2,7 @@ package dtglob
 
 import (
 	"fmt"
+	"os"
 	"strings"
 
 	"github.com/bmatcuk/doublestar/v4"
@@ -105,6 +106,12 @@ end:
 	return err
 }
 
+// toIsDir reports whether rule.To names a directory, which it does when it
+// ends in a slash or in the OS path separator.
+func (rule *GlobRule) toIsDir() bool {
+	return rule.To.HasSuffix("/") || rule.To.HasSuffix(dt.DirPath(string(os.PathSeparator)))
+}
+
 // computeDestPath determines the destination path for a matched file
 func (rule *GlobRule) computeDestPath(matchedPath dt.Filepath, destDir dt.DirPath) (destPath dt.Filepath, err error) {
 	var parts []string
@@ -124,7 +131,7 @@ func (rule *GlobRule) computeDestPath(matchedPath dt.Filepath, destDir dt.DirPat
 		}
 
 		// If To is "." or ends with /, append the relative path
-		if rule.To == "." || rule.To.HasSuffix("/") {
+		if rule.To == "." || rule.toIsDir() {
 			destPath = dt.FilepathJoin3(destDir, rule.To, relativePath)
 			goto end
 		}
@@ -135,7 +142,7 @@ func (rule *GlobRule) computeDestPath(matchedPath dt.Filepath, destDir dt.DirPat
 	}
 
 	// For simple patterns without **, check if To is a directory or file
-	if rule.To.HasSuffix("/") {
+	if rule.toIsDir() {
 		// To is a directory - use the filename from the match
 		destPath = dt.FilepathJoin3(destDir, rule.To, matchedPath.Base())
 		goto end

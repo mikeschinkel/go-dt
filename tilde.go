@@ -72,11 +72,10 @@ func ToTilde[P tildable, TP tilde](path P, option TildeOption) (tp TP) {
 	if len(path) == 0 {
 		goto end
 	}
-	switch {
-	case path == "~":
-		fallthrough
-	case len(path) >= 2 && string(path[:2]) == "~"+string(os.PathSeparator):
-		tp = TP(path)
+	if path == "~" || hasTildeSepPrefix(string(path)) {
+		// FromSlash turns a Windows "~/" path into "~\", as ParseTildeEntryPath
+		// does; on other OSes it changes nothing.
+		tp = TP(filepath.FromSlash(string(path)))
 		goto end
 	}
 
@@ -116,11 +115,21 @@ func TrimTilde[P tildable](path P) (ps PathSegments) {
 		ps = PathSegments(path)
 		goto end
 	}
-	if string(path[:2]) == "~"+string(os.PathSeparator) {
+	if hasTildeSepPrefix(string(path)) {
 		ps = PathSegments(path[2:])
 		goto end
 	}
 	ps = PathSegments(path)
 end:
 	return ps
+}
+
+// hasTildeSepPrefix reports whether s starts with "~" followed by the OS path
+// separator, or on Windows by either a backslash or a slash, matching what
+// ParseTildeEntryPath accepts.
+func hasTildeSepPrefix(s string) bool {
+	if len(s) < 2 || s[0] != '~' {
+		return false
+	}
+	return s[1] == os.PathSeparator || (os.PathSeparator == '\\' && s[1] == '/')
 }

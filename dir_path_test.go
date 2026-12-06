@@ -277,22 +277,28 @@ func TestDirPath_HasSuffix(t *testing.T) {
 
 func TestDirPath_TrimPrefix(t *testing.T) {
 	tests := []struct {
-		name   string
-		dp     dt.DirPath
-		prefix dt.DirPath
-		want   dt.RelDirPath
+		name        string
+		dp          dt.DirPath
+		prefix      dt.DirPath
+		wantNix     dt.RelDirPath
+		wantWindows dt.RelDirPath
 	}{
 		{
-			name:   "trims",
-			dp:     dt.DirPathJoin3("a", "b", "c"),
-			prefix: dt.DirPathJoin("a", "b"),
-			want:   dt.RelDirPath("/c"),
+			name:        "trims",
+			dp:          dt.DirPathJoin3("a", "b", "c"),
+			prefix:      dt.DirPathJoin("a", "b"),
+			wantNix:     "/c",
+			wantWindows: `\c`,
 		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := tt.dp.TrimPrefix(tt.prefix); got != tt.want {
-				t.Fatalf("TrimPrefix(%q) = %q, want %q", tt.prefix, got, tt.want)
+			want := tt.wantNix
+			if runtime.GOOS == "windows" {
+				want = tt.wantWindows
+			}
+			if got := tt.dp.TrimPrefix(tt.prefix); got != want {
+				t.Fatalf("TrimPrefix(%q) = %q, want %q", tt.prefix, got, want)
 			}
 		})
 	}
@@ -876,6 +882,41 @@ func TestDirPath_WalkDirs(t *testing.T) {
 			}
 			if cnt := countSeq2(tree.root.WalkDirs()); cnt != tt.wantCnt {
 				t.Fatalf("WalkDirs() count = %d, want %d", cnt, tt.wantCnt)
+			}
+		})
+	}
+}
+
+func TestDirPath_WalkRelUsesOSSeparator(t *testing.T) {
+	tests := []struct {
+		name        string
+		wantNix     dt.RelPath
+		wantWindows dt.RelPath
+	}{
+		{
+			name:        "depth-two file",
+			wantNix:     "sub/nested/file2.txt",
+			wantWindows: `sub\nested\file2.txt`,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			want := tt.wantNix
+			if runtime.GOOS == "windows" {
+				want = tt.wantWindows
+			}
+			tree := makeTestDirTree(t)
+			found := false
+			for de, err := range tree.root.WalkFiles() {
+				if err != nil {
+					t.Fatalf("walk err = %v", err)
+				}
+				if de.Rel == want {
+					found = true
+				}
+			}
+			if !found {
+				t.Fatalf("WalkFiles() yielded no entry with Rel %q", want)
 			}
 		})
 	}
