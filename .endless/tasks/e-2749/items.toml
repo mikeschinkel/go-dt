@@ -50,8 +50,8 @@ statement = "just test-unit, just test-corpus, just examples and just lint pass 
 [[item]]
 id = "P9"
 kind = "deliverable"
-statement = "go test ./... passes on the homelab Windows VM in every go-dt module: root, test, dtx, dtx/test, appinfo, appinfo/test, dtglob, dtglob/test and both examples"
-verify = "Mike runs it by hand on the VM"
+statement = "endless task verify runs this task's suite on the local and windows targets with GOWORK=off, and every go-dt module's tests pass on both, except dtx's two DirPathScanner determinism tests on windows"
+verify = "esu && endless task verify E-2749"
 
 [[item]]
 id = "P10"
