@@ -1,0 +1,1 @@
+E-2749 fixed DirPath.WalkFS on Windows, but dtx requires go-dt v0.6.1 by published version, so with GOWORK=off (what CI and consumers build) dtx's DirPathScanner determinism tests still fail on Windows with 'readdir .git\objects: invalid argument'. They pass on the Windows VM through a go.work.
