@@ -115,6 +115,14 @@ func TestTilde_SlashPrefix_Nix(t *testing.T) {
 }
 
 func runTildeSlashTests(t *testing.T, tests tildeSlashTests) {
+	// ToTilde reads the home directory for a path that is not already a tilde
+	// path, so set one up rather than depend on another test having done so.
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	if err := EnsureUserHomeDir(); err != nil {
+		t.Fatalf("EnsureUserHomeDir() error = %v", err)
+	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			got := ToTilde[EntryPath, TildeEntryPath](tt.path, OrEmptyString)
