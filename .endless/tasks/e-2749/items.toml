@@ -72,3 +72,8 @@ statement = "Does not fix DirPathScanner.scanDir's panic on error entries, Entry
 id = "P13"
 kind = "exclusion"
 statement = "Does not move the root-level in-package test files into the test modules"
+
+[[item]]
+id = "P14"
+kind = "exclusion"
+statement = "Does not change dtx's go-dt requirement, so dtx's DirPathScanner determinism tests still fail on Windows for consumers until a follow-up bumps it to a go-dt release with the WalkFS fix"
