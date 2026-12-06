@@ -1,0 +1,73 @@
+# Verification suite for E-2749 — get go-dt's test suite passing on Windows.
+# DO NOT EDIT unless you ARE E-2749. See .endless/tasks/CLAUDE.md.
+schema  = 1
+task    = "E-2749"
+targets = ["local", "windows"]
+
+# Build every module against the go-dt versions its go.mod requires, as CI and
+# consumers do, never against a local go.work.
+[env]
+GOWORK = "off"
+
+# This task's own Windows tests first, as a fail-fast check: they skip on the
+# other OS, so count that the ones meant for each OS actually ran.
+[[check]]
+name       = "the OS-specific tilde and dtglob tests ran rather than skipped"
+sh         = "a=$(go test -count=1 -v -run 'TestTilde_SlashPrefix_Nix' . 2>&1 | grep -c -- '--- PASS: TestTilde_SlashPrefix_Nix ') ; b=$(cd dtglob/test && go test -count=1 -v -run 'TestGlobRules_CopyTo_DirDest_Nix' ./... 2>&1 | grep -c -- '--- PASS: TestGlobRules_CopyTo_DirDest_Nix ') ; echo $a$b"
+powershell = "$a = @(go test -count=1 -v -run 'TestTilde_SlashPrefix_Windows' . 2>&1 | Select-String -SimpleMatch -- '--- PASS: TestTilde_SlashPrefix_Windows ').Count; Push-Location dtglob/test; $b = @(go test -count=1 -v -run 'TestGlobRules_CopyTo_DirDest_Windows' ./... 2>&1 | Select-String -SimpleMatch -- '--- PASS: TestGlobRules_CopyTo_DirDest_Windows ').Count; Pop-Location; Write-Output \"$a$b\""
+equals     = "11"
+
+[[check]]
+name   = "root module tests, including the walk, TrimPrefix and tilde tests"
+runner = "gotest"
+paths  = ["./..."]
+
+[[check]]
+name   = "test module tests, including the join tests"
+runner = "gotest"
+dir    = "test"
+paths  = ["./..."]
+
+# dtx requires go-dt v0.6.1, which lacks this task's WalkFS fix, so on Windows
+# its two determinism tests wait for the dtx bump task (E-2813).
+[[check]]
+name       = "dtx tests (Windows leaves out the two DirPathScanner determinism tests)"
+sh         = "cd dtx && go test -count=1 ./... >/dev/null 2>&1 && echo ok"
+powershell = "Push-Location dtx; go test -count=1 -skip 'TestDirPathScanner_Determinism' ./... *> $null; if ($LASTEXITCODE -eq 0) { Write-Output ok }; Pop-Location"
+equals     = "ok"
+
+[[check]]
+name   = "dtx/test tests"
+runner = "gotest"
+dir    = "dtx/test"
+paths  = ["./..."]
+
+[[check]]
+name   = "appinfo/test tests"
+runner = "gotest"
+dir    = "appinfo/test"
+paths  = ["./..."]
+
+[[check]]
+name   = "dtglob/test tests, including the directory-destination tests"
+runner = "gotest"
+dir    = "dtglob/test"
+paths  = ["./..."]
+
+[[check]]
+name   = "basic_usage example output, the Windows one on Windows"
+runner = "gotest"
+dir    = "examples/basic_usage"
+paths  = ["./..."]
+
+[[check]]
+name   = "hook_adapters example"
+runner = "gotest"
+dir    = "examples/hook_adapters"
+paths  = ["./..."]
+
+[[check]]
+name   = "every module lints clean here, and every module vets clean on Windows"
+sh     = "just lint 2>&1 | grep -c '^0 issues\\.$'"
+powershell = "$n = 0; foreach ($m in '.','test','dtx','dtx/test','appinfo','appinfo/test','dtglob','dtglob/test','examples/basic_usage','examples/hook_adapters') { Push-Location $m; go vet ./... *> $null; if ($LASTEXITCODE -eq 0) { $n++ }; Pop-Location }; Write-Output $n"
+equals = "10"
