@@ -1,0 +1,141 @@
+{
+  "reportFormat": "CTRF",
+  "specVersion": "0.2.0",
+  "results": {
+    "tool": {
+      "name": "endless"
+    },
+    "summary": {
+      "tests": 15,
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "pending": 0,
+      "other": 0,
+      "start": 1796850134175,
+      "stop": 1796850134205
+    },
+    "tests": [
+      {
+        "name": "go.mod is tidy without go.work",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (appinfo)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (appinfo)"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (appinfo/test)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (appinfo/test)"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (dtglob)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (dtglob)"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (dtglob/test)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (dtglob/test)"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (dtx)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (dtx)"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (dtx/test)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (dtx/test)"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (examples/basic_usage)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (examples/basic_usage)"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (examples/hook_adapters)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (examples/hook_adapters)"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (test)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (test)"
+        }
+      },
+      {
+        "name": "CLAUDE.md is tracked",
+        "status": "passed",
+        "duration": 7,
+        "labels": {
+          "check": "CLAUDE.md is tracked"
+        }
+      },
+      {
+        "name": "CLAUDE.md's entire content is the line @AGENTS.md",
+        "status": "passed",
+        "duration": 4,
+        "labels": {
+          "check": "CLAUDE.md's entire content is the line @AGENTS.md"
+        }
+      },
+      {
+        "name": "AGENTS.md no longer asks for Conventional Commit subjects",
+        "status": "passed",
+        "duration": 6,
+        "labels": {
+          "check": "AGENTS.md no longer asks for Conventional Commit subjects"
+        }
+      },
+      {
+        "name": "AGENTS.md points commit subjects to Endless's convention and endless guide",
+        "status": "passed",
+        "duration": 4,
+        "labels": {
+          "check": "AGENTS.md points commit subjects to Endless's convention and endless guide"
+        }
+      },
+      {
+        "name": "AGENTS.md changes by exactly that one line against main",
+        "status": "passed",
+        "duration": 8,
+        "labels": {
+          "check": "AGENTS.md changes by exactly that one line against main"
+        }
+      }
+    ]
+  }
+}
