@@ -1,0 +1,26 @@
+## Why parsers and not types
+
+Mike agreed on 2026-12-28 that parsers are the least likely to cause compatibility problems. In Go, `type WindowsPathSegment PathSegment` inherits none of `PathSegment`'s methods and does not satisfy the joins' `pathPart` constraint, so per-OS types would mean copying the API or casting. The OS question also applies to `DirPath` and `Filename`, so a typed segment would lose its OS once joined. Types can be added later without breaking anyone.
+
+## Why no GOOS-keyed parser
+
+Software may prepare names for another OS, so the developer names the target. A developer who wants the host's rules can switch on `runtime.GOOS`.
+
+## Why the Windows version is an argument
+
+Mike preferred one Windows parser to a separate one for versions before Windows 11. Only one rule differs: a reserved name followed by an extension. Go's `internal/filepathlite` says Windows 11 no longer reserves these; Microsoft's file-naming page does not mention a version difference. The Windows test checks this against the real OS.
+
+A build number carries the version because Windows 10 and 11 both report major version 10.
+
+## Decided by the planning session under Mike's "refusal for safety" principle
+
+Off Windows there is no running Windows to default to, so an unset build applies the stricter rules from before Windows 11. Wrongly refusing `NUL.txt` gives an error the developer can see and override; wrongly accepting it can lose data written on Windows 10.
+
+Linux and macOS share an args type, and Windows has its own, so that a Windows build cannot be passed to a parser that would ignore it.
+
+## Where the rules come from
+
+- **macOS:** measured on APFS. The limit is 255 UTF-16 units of the name as given: 127 emoji are accepted and 128 refused. Invalid UTF-8 is refused. APFS also refuses code points that its Unicode version leaves unassigned; the parser does not check that, because the set changes between macOS releases, and the doc comment says so.
+- **Windows:** Microsoft's file-naming page lists the superscript forms. It does not list `CONIN$` or `CONOUT$`; Go's `internal/filepathlite` treats them as reserved and explains why. The same code ignores spaces before the extension.
+- **Windows and invalid UTF-8:** not checked. Go represents legitimate NTFS names holding unpaired surrogates as invalid UTF-8, so refusing it would refuse real names.
+- **Filesystems:** names on NTFS, FAT and exFAT follow roughly the Windows rules even when mounted on Linux, which is why the docs point developers there by target. No go-pkgs package detects a mount's filesystem.
