@@ -5,7 +5,7 @@
 [[item]]
 id = "P1"
 kind = "deliverable"
-statement = "go-dt exports ParseLinuxPathSegment and ParseMacOSPathSegment, each taking (s string, args *PathSegmentArgs), and ParseWindowsPathSegment, taking (s string, args *WindowsPathSegmentArgs); all three return (PathSegment, error) and accept nil args"
+statement = "go-dt exports ParseLinuxPathSegment and ParseDarwinPathSegment, each taking (s string, args *PathSegmentArgs), and ParseWindowsPathSegment, taking (s string, args *WindowsPathSegmentArgs); all three return (PathSegment, error) and accept nil args"
 verify = "go doc . shows the three signatures"
 
 [[item]]
@@ -23,7 +23,7 @@ verify = "Table tests check the value and both sentinels for every refusal, incl
 [[item]]
 id = "P4"
 kind = "deliverable"
-statement = "The length limit is 255 bytes for Linux and 255 UTF-16 code units for macOS and Windows"
+statement = "The length limit is 255 bytes for Linux and 255 UTF-16 code units for Darwin and Windows"
 verify = "Table tests on each side of the limit with ASCII, accented and emoji names"
 
 [[item]]
@@ -36,13 +36,13 @@ verify = "Table tests for each parser with and without AllowDotSegments"
 id = "P6"
 kind = "deliverable"
 statement = "ParseWindowsPathSegment refuses CON, PRN, AUX, NUL, COM1-COM9, LPT1-LPT9, the superscript 1-3 forms of COM and LPT, CONIN$ and CONOUT$ for every build, ignoring ASCII case"
-verify = "Table tests with Build set to Windows10Build and to Windows11Build"
+verify = "Table tests with Build set to WindowsPre11Build and to Windows11OrLaterBuild"
 
 [[item]]
 id = "P7"
 kind = "deliverable"
-statement = "ParseWindowsPathSegment refuses a reserved name followed by an extension, such as NUL.txt or 'NUL .txt', when the build is below Windows11Build, and accepts it otherwise"
-verify = "Table tests with Build set to Windows10Build and to Windows11Build"
+statement = "ParseWindowsPathSegment refuses a reserved name followed by an extension, such as NUL.txt or 'NUL .txt', when the build is below Windows11OrLaterBuild, and accepts it otherwise"
+verify = "Table tests with Build set to WindowsPre11Build and to Windows11OrLaterBuild"
 
 [[item]]
 id = "P8"
@@ -53,7 +53,7 @@ verify = "On the windows target, test/path_segment_parse_windows_test.go shows t
 [[item]]
 id = "P9"
 kind = "deliverable"
-statement = "ParseMacOSPathSegment refuses invalid UTF-8 with ErrInvalidUTF8, and ParseLinuxPathSegment accepts it"
+statement = "ParseDarwinPathSegment refuses invalid UTF-8 with ErrInvalidUTF8, and ParseLinuxPathSegment accepts it"
 verify = "Table tests"
 
 [[item]]
@@ -91,3 +91,8 @@ statement = "Does not change dtx's ParseURLPathSegment or go-dt's ParsePathSegme
 id = "P16"
 kind = "exclusion"
 statement = "Does not wait for a Windows 10 VM"
+
+[[item]]
+id = "P17"
+kind = "deliverable"
+statement = "The README has a Design Rules section stating that go-dt has no dependencies, that its types are self-contained, that it provides types with their validation and expected functionality so developers rarely cast, and that the developer chooses the rules when a value cannot say which apply"
