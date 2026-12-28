@@ -200,3 +200,7 @@ In go-dt (E-2749 session), Mike asked me to link E-2757 to ship in release E-274
 ### [2026-12-28] Correction: ships_in already gates, and done blockers leave the graph
 This corrects my earlier lesson 'Pair ships_in with blocks when tying a task to a release', whose premise was wrong. In the go-dt E-2749 session, Mike saw that E-2757 did not show as blocking E-2747 in 'session status'. I read the endless source (internal/monitor/session_graph.go, internal/deptype/deptype.go). ships_in is a gating type, the same as blocks (deptype.Gating = blocks, ships_in, from E-2687), and the graph draws a ships_in edge as a block. The graph leaves out a predecessor once it is terminal (confirmed, assumed, merged, completed, declined, obsolete, superseded), because a finished task imposes no order. E-2757 was already assumed, so neither link could show. A blocks link next to ships_in adds nothing. Before I explain why a link is missing from the graph, I check the task's status and the graph code, not my guess at which link types it reads.
 - **Project**: go-dt
+
+### [2026-12-28] go-dt names OS-specific things with Go's own term, Darwin, not macOS
+Planning go-dt's per-OS path segment parsers (E-2753), I proposed ParseMacOSPathSegment. Mike asked for Darwin instead, to be consistent with Go terminology (GOOS values, build tags). The remark was about these parser names.
+- **Project**: go-dt
