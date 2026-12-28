@@ -204,3 +204,7 @@ This corrects my earlier lesson 'Pair ships_in with blocks when tying a task to 
 ### [2026-12-28] go-dt names OS-specific things with Go's own term, Darwin, not macOS
 Planning go-dt's per-OS path segment parsers (E-2753), I proposed ParseMacOSPathSegment. Mike asked for Darwin instead, to be consistent with Go terminology (GOOS values, build tags). The remark was about these parser names.
 - **Project**: go-dt
+
+### [2026-12-28] WindowsPre11Build and Windows11OrLaterBuild, not Windows10Build and Windows11Build
+Planning ParseWindowsPathSegment's build argument (E-2753), I named the constants Windows10Build and Windows11Build. Mike said they feel wrong: each stands for a range of versions that share the same naming rules, not for one release. He offered WindowsPre11Build with WindowsPost10Build, or WindowsPre11Build with Windows11OrLaterBuild; the plan uses the second pair. The remark was about these constants.
+- **Project**: go-dt
