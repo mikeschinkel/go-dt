@@ -1,24 +1,20 @@
 ## Objective
 
-Fix dtx's OS-specific path segment parsers, then decide whether a fixed `ParseOSPathSegment` moves into go-dt as `ParsePathSegment`, alongside segment types for specific filesystems.
+Give go-dt parsers that validate a single path segment against the naming rules of an OS the developer chooses, and remove dtx's OS segment parsers, which they replace.
 
 ## What a session needs to start
 
-- dtx's `ParseOSPathSegment`, `ParseDarwinPathSegment`, `ParseLinuxPathSegment` and `ParseWindowsPathSegment` (dtx/path_segments.go) have these faults:
-  - they cap length at 255 runes, while Linux limits names to 255 bytes and Windows to 255 UTF-16 code units, so they accept names the OS rejects;
-  - the Windows reserved-name list misses `CONIN$`, `CONOUT$` and the superscript forms `COM¹`–`COM³` and `LPT¹`–`LPT³`;
-  - `validateNix` returns `errors.New` strings rather than go-dt sentinels.
-- A further limit is not a bug: valid names depend on the filesystem, not only the OS (NTFS, FAT or SMB mounted on Linux), so a parser keyed to `runtime.GOOS` is exact only for the OS's native filesystem.
-- E-2740 left `ParsePathSegment` out of go-dt, giving that limit and the post-v1 rule that a parser's rules can be loosened but not tightened without breaking callers.
-- Mike, 2026-12-04: an OS-native parser would be good enough for go-dt after v1 if go-dt also has segment types for each filesystem whose naming rules differ, and documents the limitation. He named NTFS and FAT as examples and expects the others that matter too. Filesystems whose rules differ, as far as known when this was filed (verify each before relying on it):
-  - ext4, XFS, Btrfs, ZFS (Linux): any byte except `/` and NUL, up to 255 bytes;
-  - APFS (macOS): UTF-8, up to 255 characters, normalization-insensitive and by default case-insensitive;
-  - HFS+ (older macOS): up to 255 UTF-16 units, stored in decomposed Unicode, and `:` is reserved;
-  - NTFS and ReFS (Windows): up to 255 UTF-16 units; no `< > : " / \ | ? *` or control characters, no trailing dot or space, and no reserved device names, through the Win32 API;
-  - FAT32 with long names (VFAT) and exFAT: up to 255 UTF-16 units and NTFS's forbidden characters, with case-insensitive matching;
-  - SMB/CIFS mounts take the rules of the server's filesystem, usually NTFS. It would help to point developers to a package that tells them which filesystem a mount uses; he suggested go-fsutil, which needs checking, since no such package is in the go-pkgs set.
+- dtx's `ParseOSPathSegment`, `ParseDarwinPathSegment`, `ParseLinuxPathSegment` and `ParseWindowsPathSegment` (dtx/path_segments.go) count length in runes, miss some reserved Windows names, return plain string errors on Linux and macOS, and return a value together with an error for a trailing space or period on Windows. Nothing outside dtx calls them.
+- Mike, 2026-12-28, set the direction:
+  - go-dt has no dependencies, and its types work without another package.
+  - A `PathSegment` cannot say which OS it is valid for, and no single rule set fits every developer. The developer chooses the rules, even when that means more work.
+  - The rules cannot be assumed from `GOOS`, because software may be preparing names for another OS.
+  - One parser per OS, each returning `PathSegment`; no per-OS segment types.
+  - One Windows parser, not two. The Windows version is an argument that defaults to the running Windows, read with `RtlGetVersion` in go-dt's own code rather than by importing `golang.org/x/sys/windows`.
+  - `.` and `..` are refused by default for safety, with an argument that allows them.
+  - It ships in go-dt v0.9.0, which another project is waiting for.
 
 ## Success criteria
 
-- The three faults are fixed, with tests in dtx's test module.
-- Mike has decided whether `ParsePathSegment` moves into go-dt with filesystem-specific segment types.
+- go-dt validates a segment for Linux, macOS or Windows from any host OS, with tests in the `test/` module.
+- dtx no longer has OS segment parsers or types.
