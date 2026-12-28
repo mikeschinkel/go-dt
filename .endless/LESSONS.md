@@ -192,3 +192,7 @@ In the E-2757 session (go-dt) I filed E-2760, a go-dt plan task at phase next, w
 ### [2026-12-06] Offer a chain of small tasks when a fix crosses a release boundary
 While finishing E-2749 (go-dt Windows tests), dtx's tests could not pass for consumers until go-dt released the WalkFS fix and dtx's require was bumped. I offered only options that kept everything inside this one task or deferred proof, and Mike said they did not cover the full range: he is fine with a series of tasks (this one completes, a release task, a bump bugfix, another release, more if needed), each trivial in size and human attention. In that situation, include the sequence-of-small-tasks option rather than forcing the outcome into one task.
 - **Project**: go-dt
+
+### [2026-12-28] Pair ships_in with blocks when tying a task to a release
+In go-dt (E-2749 session), Mike asked me to link E-2757 to ship in release E-2747. I added only a ships_in link. Mike decides what to run next from the dependency graph in 'session status', and that graph shows blocks links, not ships_in. With only ships_in, he could have run the E-2747 release before E-2757 was done. The release's other shipped tasks (E-2749, E-2750, E-2745) carry both links. So when I link a task to ship in a release, I also add '<task> blocks <release>', unless Mike says otherwise.
+- **Project**: go-dt
