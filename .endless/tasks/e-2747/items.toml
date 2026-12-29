@@ -18,6 +18,7 @@ post_land = true
 id = "P3"
 kind = "deliverable"
 statement = "The GitHub release's description lists each removed API with its replacement"
+post_land = true
 
 [[item]]
 id = "P4"
