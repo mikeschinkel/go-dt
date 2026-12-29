@@ -1394,8 +1394,10 @@ rel := dt.PathSegments("docs").JoinRelFilepath("index.md")      // RelFilepath
 ### Breaking changes in v0.9.0
 
 - `DirPath`, `Filepath`, `EntryPath` and `RelPath`: `Join(elems ...any)` became `Join[S](elems ...S)`. A call that mixes argument types moves to `Join2`…`Join5`.
-- `EntryPath`, `DirPath`, `RelPath`, `PathSegment` and `PathSegments`: `Contains(any)` became generic. It no longer accepts a `fmt.Stringer`; pass `x.String()` instead.
-- `URL` and `URLSegments`: the two-argument `Join(a, b)` became `Join2(a, b)`, `Join` became variadic, and `StrictJoin` was removed in favor of `Join`.
+- `HasDotDotPrefix` was removed from `EntryPath`, `DirPath`, `Filepath`, `PathSegment` and `URLSegment`, and `Escapes` from `PathSegments`. Call `!x.IsLocal()` on the filesystem types; it also catches paths such as `a/../../b`, and is true for absolute and empty paths. `URLSegment` has no replacement method: compare with `".."`, which `ParseURLSegment` refuses by default.
+- `EntryPath`, `DirPath`, `RelPath`, `PathSegment`, `PathSegments` and `URLSegment`: `Contains(any)` became generic. It no longer accepts a `fmt.Stringer`; pass `x.String()` instead. `URLSegment.Contains` accepts only a `string`, `URLSegment` or `URLSegments`.
+- `URLJoin`…`URLJoin5` return `(URL, error)` instead of `URL`, and keep the `//` after the scheme. They accept only a `string` or a URL type, and `URLSegmentsJoin`…`URLSegmentsJoin5` only a `string`, `URLSegment` or `URLSegments`.
+- The options types lost their `Parse` prefix: `ParseEmailAddressArgs`, `ParseGitObjectIDArgs`, `ParseGitShortObjectIDArgs`, `ParseHostnameArgs`, `ParseInternetDomainArgs`, `ParseMailboxArgs`, `ParseVersionArgs` and `ParseVersionLabelArgs` became `EmailAddressArgs`, `GitObjectIDArgs` and so on.
 - `Stat`, `FSStat` and `Chtimes` accept a `string` or a go-dt path type instead of any `~string` type.
 - `ParseURL`, `ParseURLSegment` and `ParseURLSegments` take a second parameter, for options, and check their input. Pass `nil` for the defaults. For a git remote, call `ParseGitRemoteURL` instead of `ParseURL`.
 - `ParseIdentifier` was removed. Call `ParseSimpleIdentifier` or `ParseDashDotIdentifier`.
