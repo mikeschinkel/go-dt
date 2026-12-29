@@ -5,7 +5,7 @@
 [[item]]
 id = "P1"
 kind = "deliverable"
-statement = "go-dt exports ParseLinuxPathSegment and ParseDarwinPathSegment, each taking (s string, args *PathSegmentArgs), and ParseWindowsPathSegment, taking (s string, args *WindowsPathSegmentArgs); all three return (PathSegment, error) and accept nil args"
+statement = "go-dt exports ParseLinuxPathSegment, ParseDarwinPathSegment and ParseWindowsPathSegment, each taking (s string, args) where args points to its own LinuxPathSegmentArgs, DarwinPathSegmentArgs or WindowsPathSegmentArgs; all three return (PathSegment, error) and accept nil args"
 verify = "go doc . shows the three signatures"
 
 [[item]]
