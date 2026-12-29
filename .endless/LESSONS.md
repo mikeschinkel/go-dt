@@ -212,3 +212,7 @@ Planning ParseWindowsPathSegment's build argument (E-2753), I named the constant
 ### [2026-12-28] Choosing per-OS parsers for go-dt was a task decision, not an architecture one
 While running /whats-left at the end of E-2753, I filed ED-1711: go-dt types never encode an OS, and the developer chooses the OS rules when parsing. Mike had it rejected, saying it is a task decision, not an architecture one. The choice was made while planning E-2753, and that task's plan and go-dt's README Design Rules already record it. This is about that one decision.
 - **Project**: go-dt
+
+### [2026-12-28] Offer deferral of go-dt parser rules as Mike's choice, not a settled fact
+Situation: planning E-2744, whose purpose is to give go-dt's parsers correct rules for v0.9.0. I recommended a minimal check for ParseFilepath, ParseDirPath and ParseEntryPath and supported it by stating that per-OS parsers can come later. Mike: 'My decision, not yours.' His reason: the parsers checked nothing only because he had put off working out the rules before AI; v0.9.0 is when he wants them made correct. In this planning, when work could be put off, present that as an option for Mike to choose with its cost, and do not use later availability as the argument for doing less now.
+- **Project**: go-dt
