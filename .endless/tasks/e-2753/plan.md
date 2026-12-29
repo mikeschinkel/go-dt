@@ -5,9 +5,15 @@
 New file `path_segment_parse.go` in the root package:
 
 ```go
-// PathSegmentArgs holds the options for ParseLinuxPathSegment and
-// ParseDarwinPathSegment; nil means the defaults.
-type PathSegmentArgs struct {
+// LinuxPathSegmentArgs holds ParseLinuxPathSegment's options; nil means the
+// defaults.
+type LinuxPathSegmentArgs struct {
+	AllowDotSegments bool // accept "." and ".."
+}
+
+// DarwinPathSegmentArgs holds ParseDarwinPathSegment's options; nil means the
+// defaults.
+type DarwinPathSegmentArgs struct {
 	AllowDotSegments bool // accept "." and ".."
 }
 
@@ -30,10 +36,12 @@ const (
 	Windows11OrLaterBuild WindowsBuild = 22000
 )
 
-func ParseLinuxPathSegment(s string, args *PathSegmentArgs) (PathSegment, error)
-func ParseDarwinPathSegment(s string, args *PathSegmentArgs) (PathSegment, error)
+func ParseLinuxPathSegment(s string, args *LinuxPathSegmentArgs) (PathSegment, error)
+func ParseDarwinPathSegment(s string, args *DarwinPathSegmentArgs) (PathSegment, error)
 func ParseWindowsPathSegment(s string, args *WindowsPathSegmentArgs) (PathSegment, error)
 ```
+
+Each args struct declares its own fields rather than being defined from a shared unexported type, so `go doc` shows them.
 
 `errors.go` gains `ErrDotSegment`. The other sentinels exist. Every failure returns an empty `PathSegment` and an error wrapping `ErrInvalidPathSegment`, the sentinel of the first rule broken, and the input. The code follows ClearPath and doterr, as `ParseGitObjectID` does.
 
