@@ -220,3 +220,7 @@ Situation: planning E-2744, whose purpose is to give go-dt's parsers correct rul
 ### [2026-12-28] Attribute a decision to Mike only when Mike made it
 Situation: planning E-2744, I told Mike 'You decided to remove ParseRelDirPath because it would have no rules', repeating the task brief's 'decided by Mike'. Mike: 'No, you decided that for me in the prior session.' The brief was written by an agent session, and its attribution was wrong. The planning guide already says a statement written in another session is not settled authority; only an accepted decision, a glossary term or Mike's own words in the conversation are. When a brief claims Mike decided something, cite it as what the brief says and let Mike confirm it.
 - **Project**: go-dt
+
+### [2026-12-29] Dispatching a release is not the whole release task
+While discussing whether Endless release tasks need plans (E-2844), I said E-2680 had already settled part of it because its release command takes only a version and a description. Mike corrected me: those are the inputs of the release workflow, while the release task's plan also covers the work around it, such as checking main, drafting the description, checking the README's breaking-changes list against the API diff, confirming the tag and module proxy, and saying which modules are not released. When comparing an existing design with what Mike asks for, compare the whole scope of each before saying one covers the other.
+- **Project**: go-dt
