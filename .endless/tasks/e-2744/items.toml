@@ -165,3 +165,9 @@ statement = "Does not check the total length of a path"
 id = "P28"
 kind = "exclusion"
 statement = "Does not change the parsers that return ErrNotYetSupported, such as ParseHostPort"
+
+[[item]]
+id = "P29"
+kind = "deliverable"
+statement = "The corpus tests decode the string values in a Go fuzz corpus file, instead of passing the whole file's text to the function under test"
+verify = "just test-corpus"
