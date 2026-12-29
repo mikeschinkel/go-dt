@@ -43,7 +43,7 @@ equals     = "1"
 [[check]]
 name       = "the removed parsers are gone"
 sh         = "grep -rlE 'func (ParsePathSegments|ParseIdentifier|ParseURLPathSegment)\\(|type URLPathSegment' --include='*.go' . | wc -l | tr -d ' '"
-powershell = "Write-Output @(Get-ChildItem . -Recurse -File -Filter *.go | Select-String -Pattern 'func (ParsePathSegments|ParseIdentifier|ParseURLPathSegment)\\(|type URLPathSegment').Count"
+powershell = "Write-Output @(Get-ChildItem . -Recurse -File -Filter *.go | Select-String -CaseSensitive -Pattern 'func (ParsePathSegments|ParseIdentifier|ParseURLPathSegment)\\(|type URLPathSegment').Count"
 equals     = "0"
 
 [[check]]
