@@ -96,3 +96,9 @@ statement = "Does not wait for a Windows 10 VM"
 id = "P17"
 kind = "deliverable"
 statement = "The README has a Design Rules section stating that go-dt has no dependencies, that its types are self-contained, that it provides types with their validation and expected functionality so developers rarely cast, and that the developer chooses the rules when a value cannot say which apply"
+
+[[item]]
+id = "P18"
+kind = "deliverable"
+statement = "ErrInvalidCharacter's message reads \"invalid character\" rather than \"invalid charnacter\""
+verify = "errors.go; git grep charnacter -- '*.go' prints nothing"
