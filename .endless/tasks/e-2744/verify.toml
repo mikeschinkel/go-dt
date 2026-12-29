@@ -1,0 +1,53 @@
+# Verification suite for E-2744 — go-dt's parsers enforce their types' rules.
+# DO NOT EDIT unless you ARE E-2744. See .endless/tasks/CLAUDE.md.
+schema  = 1
+task    = "E-2744"
+targets = ["local", "windows"]
+
+# Build every module against the go-dt versions its go.mod requires, as CI and
+# consumers do, never against a local go.work.
+[env]
+GOWORK = "off"
+
+# This task's own tests first, as a fail-fast check: they are in this module.
+[[check]]
+name   = "all test module tests, including the parser tables and the corpus tests"
+runner = "gotest"
+dir    = "test"
+paths  = ["./..."]
+
+# This one runs only on Windows, so check that it did.
+[[check]]
+name       = "on Windows, the literal path rules agree with the running Windows"
+sh         = "echo 1"
+powershell = "Push-Location test; $n = @(go test -count=1 -v -run 'TestParseWindowsFilepath_LiteralPathsAgreeWithWindows$' . 2>&1 | Select-String -Pattern '^--- PASS: TestParseWindowsFilepath_LiteralPathsAgreeWithWindows ').Count; Pop-Location; Write-Output $n"
+equals     = "1"
+
+[[check]]
+name   = "root module tests"
+runner = "gotest"
+paths  = ["./..."]
+
+[[check]]
+name   = "dtx/test tests"
+runner = "gotest"
+dir    = "dtx/test"
+paths  = ["./..."]
+
+[[check]]
+name       = "go-dt has no dependencies"
+sh         = "go list -m all | wc -l | tr -d ' '"
+powershell = "Write-Output @(go list -m all).Count"
+equals     = "1"
+
+[[check]]
+name       = "the removed parsers are gone"
+sh         = "grep -rlE 'func (ParsePathSegments|ParseIdentifier|ParseURLPathSegment)\\(|type URLPathSegment' --include='*.go' . | wc -l | tr -d ' '"
+powershell = "Write-Output @(Get-ChildItem . -Recurse -File -Filter *.go | Select-String -Pattern 'func (ParsePathSegments|ParseIdentifier|ParseURLPathSegment)\\(|type URLPathSegment').Count"
+equals     = "0"
+
+[[check]]
+name       = "every parser README.md names exists, except the two it lists as removed (not checked on Windows)"
+sh         = "for f in $(grep -oE '\\bParse[A-Z][A-Za-z0-9]+' README.md | sort -u | grep -vxE 'ParseGit|ParseIdentifier|ParsePathSegments'); do grep -rqE \"^func (\\([^)]*\\) )?$f\\(\" --include='*.go' . || echo \"missing $f\"; done; echo done"
+powershell = "Write-Output done"
+equals     = "done"

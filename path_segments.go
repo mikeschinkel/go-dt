@@ -8,6 +8,16 @@ import (
 
 // PathSegments is one or more path segments for a filesystem path
 type PathSegments string
+
+// RelDirPath is another name for PathSegments, for a value that is the path of
+// a directory relative to some directory the context implies. A parsed value
+// never leaves that directory: it is not empty or absolute, and has no ".."
+// segment. "." alone means the directory itself. The parsers use "/" as the
+// separator on every OS.
+//
+// Which names are valid in it depends on the OS, so there is a parser for each:
+// ParseLinuxRelDirPath, ParseDarwinRelDirPath and ParseWindowsRelDirPath.
+// ParseHostRelDirPath applies the rules of the OS the program runs on.
 type RelDirPath = PathSegments
 
 // Base returns the last segment of pss, as filepath.Base does: trailing

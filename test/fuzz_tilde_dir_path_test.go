@@ -69,7 +69,8 @@ func FuzzTildeDirPathExpand(f *testing.F) {
 			t.Fatalf("Expand() returned error %v after Parse success for %q", expandErr, parsed)
 		}
 
-		if parseErr != nil && expandErr != nil && !errors.Is(expandErr, parseErr) {
+		// Expand refuses only an empty path.
+		if expandErr != nil && (!errors.Is(expandErr, dt.ErrEmpty) || !errors.Is(parseErr, dt.ErrEmpty)) {
 			t.Fatalf("Expand() error mismatch: parse=%v expand=%v", parseErr, expandErr)
 		}
 	})

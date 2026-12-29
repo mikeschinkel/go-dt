@@ -12,13 +12,27 @@ type FilepathGetter interface {
 	Filepath() Filepath
 }
 
-func ParseFilepath(s string) (fp Filepath, err error) {
-	// TODO Add some validation here
-	fp = Filepath(s)
-	return fp, err
+// ParseFilepath is ParseHostFilepath with its defaults.
+//
+// Contract:
+//   - Deprecated: v0.9.0
+//   - RemoveAfter: v0.11.0 or 2027-07-31, whichever is later
+//   - Replacement: dt.ParseHostFilepath
+//
+// Deprecated: Use ParseHostFilepath, or the parser for the OS the value is for.
+//
+//go:fix inline
+func ParseFilepath(s string) (Filepath, error) {
+	return ParseHostFilepath(s, nil)
 }
 
-// Filepath is an absolute or relativate filepath with filename including extension if applicable
+// Filepath is the absolute or relative path of a file. It is not empty, does
+// not end in a separator, and its last segment names a file, with its extension
+// if it has one. It need not be clean.
+//
+// Which paths are valid depends on the OS, so there is a parser for each:
+// ParseLinuxFilepath, ParseDarwinFilepath and ParseWindowsFilepath.
+// ParseHostFilepath applies the rules of the OS the program runs on.
 type Filepath string
 
 func (Filepath) StringLike() {}

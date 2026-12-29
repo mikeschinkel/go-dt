@@ -7,27 +7,31 @@ import (
 	"strings"
 )
 
-func ParseRelFilepath(p string) (fp RelFilepath, err error) {
-	if len(p) == 0 {
-		err = NewErr(ErrEmpty)
-		goto end
-	}
-
-	if !fs.ValidPath(p) {
-		err = NewErr(ErrInvalidRelFilepath)
-		goto end
-	}
-
-	fp = RelFilepath(p)
-
-end:
-	if err != nil {
-		err = WithErr(err, fp.ErrKV())
-	}
-	return fp, err
+// ParseRelFilepath is ParseHostRelFilepath with its defaults.
+//
+// Contract:
+//   - Deprecated: v0.9.0
+//   - RemoveAfter: v0.11.0 or 2027-07-31, whichever is later
+//   - Replacement: dt.ParseHostRelFilepath
+//
+// Deprecated: Use ParseHostRelFilepath, or the parser for the OS the value is for.
+//
+//go:fix inline
+func ParseRelFilepath(s string) (RelFilepath, error) {
+	return ParseHostRelFilepath(s, nil)
 }
 
-// RelFilepath is an relativate filepath with filename including extension if applicable
+// RelFilepath is the path of a file relative to some directory the context
+// implies, which it never leaves: it is not empty or absolute, and has no "."
+// or ".." segment. Its parsers use "/" as the separator on every OS, as git and
+// io/fs do.
+//
+// Which names are valid in it depends on the OS, so there is a parser for each:
+// ParseLinuxRelFilepath, ParseDarwinRelFilepath and ParseWindowsRelFilepath.
+// ParseHostRelFilepath applies the rules of the OS the program runs on.
+//
+// Join and Rel use the running OS's separator and do not check their result;
+// use IsLocal to check that it stays within the directory.
 type RelFilepath string
 
 func (fp RelFilepath) Dir() DirPath {

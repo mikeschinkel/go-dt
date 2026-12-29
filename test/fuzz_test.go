@@ -7,8 +7,8 @@ import (
 	"github.com/mikeschinkel/go-dt"
 )
 
-// FuzzParseDirPath tests ParseDirPath with random inputs
-func FuzzParseDirPath(f *testing.F) {
+// FuzzParseHostDirPath tests ParseHostDirPath with random inputs
+func FuzzParseHostDirPath(f *testing.F) {
 	// Seed corpus with valid and edge cases
 	seeds := []string{
 		"/",
@@ -35,19 +35,19 @@ func FuzzParseDirPath(f *testing.F) {
 
 	f.Fuzz(func(t *testing.T, input string) {
 		// Should not panic
-		_, err := dt.ParseDirPath(input)
+		_, err := dt.ParseHostDirPath(input, nil)
 
 		// If it returns without error, the result should be usable
 		if err == nil {
 			// Test that we can convert it back to string
-			dp, _ := dt.ParseDirPath(input)
+			dp, _ := dt.ParseHostDirPath(input, nil)
 			_ = string(dp)
 		}
 	})
 }
 
-// FuzzParseDirPaths tests ParseDirPaths with random inputs
-func FuzzParseDirPaths(f *testing.F) {
+// FuzzParseHostDirPaths tests ParseHostDirPaths with random inputs
+func FuzzParseHostDirPaths(f *testing.F) {
 	// Seed corpus with various path combinations (using single strings)
 	seeds := []string{
 		"/usr/local,/var/log,/tmp",
@@ -72,7 +72,7 @@ func FuzzParseDirPaths(f *testing.F) {
 		}
 
 		// Should not panic
-		_, _ = dt.ParseDirPaths(paths)
+		_, _ = dt.ParseHostDirPaths(paths, nil)
 	})
 }
 
@@ -159,10 +159,10 @@ func FuzzFilename(f *testing.F) {
 	})
 }
 
-// FuzzParsePathSegments tests the per-OS path segment parsers with random
+// FuzzPerOSPathSegmentParsers tests the per-OS path segment parsers with random
 // inputs: each returns either its input unchanged or an empty segment with an
 // error wrapping ErrInvalidPathSegment.
-func FuzzParsePathSegments(f *testing.F) {
+func FuzzPerOSPathSegmentParsers(f *testing.F) {
 	seeds := []string{
 		"file.txt",
 		"",

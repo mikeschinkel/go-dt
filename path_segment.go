@@ -6,6 +6,12 @@ import (
 	"strings"
 )
 
+// PathSegment is one name in a filesystem path. It is not empty and holds no
+// separator.
+//
+// Which names are valid depends on the OS, so there is a parser for each:
+// ParseLinuxPathSegment, ParseDarwinPathSegment and ParseWindowsPathSegment.
+// ParseHostPathSegment applies the rules of the OS the program runs on.
 type PathSegment string
 
 // Contains reports whether substr is within ps. substr may be a string or

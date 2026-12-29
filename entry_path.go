@@ -7,7 +7,12 @@ import (
 	"strings"
 )
 
-// EntryPath can be a Filepath or a DirPath
+// EntryPath can be a Filepath or a DirPath. A parsed value is not empty, may
+// end in a separator and need not be clean.
+//
+// Which paths are valid depends on the OS, so there is a parser for each:
+// ParseLinuxEntryPath, ParseDarwinEntryPath and ParseWindowsEntryPath.
+// ParseHostEntryPath applies the rules of the OS the program runs on.
 type EntryPath string
 
 func (ep EntryPath) Dir() DirPath {

@@ -9,7 +9,7 @@ import (
 
 func main() {
 	// Example 1: Parse and use DirPath
-	dirPath, err := dt.ParseDirPath("/usr/local/bin")
+	dirPath, err := dt.ParseHostDirPath("/usr/local/bin", nil)
 	if err != nil {
 		log.Fatal(err)
 	}

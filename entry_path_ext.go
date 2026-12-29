@@ -241,7 +241,7 @@ end:
 
 func EnsureFilepath(path string, defaultName Filename) (fp Filepath, err error) {
 	var ep EntryPath
-	ep, err = ParseEntryPath(path)
+	ep, err = ParseHostEntryPath(path, nil)
 	if err != nil {
 		err = NewErr(ErrInvalidFilepath, err)
 		goto end

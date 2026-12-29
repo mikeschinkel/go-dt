@@ -5,12 +5,27 @@ import (
 	"strings"
 )
 
-func ParseURLSegments(s string) (uss URLSegments, err error) {
-	if s == "" {
-		err = NewErr(
-			ErrInvalidURLSegments,
-			ErrEmpty,
-		)
+// URLSegments is one or more segments of a URL's path, already percent-encoded
+// and separated by "/" whatever the OS. ParseURLSegments states its rules.
+type URLSegments string
+
+// URLSegmentsArgs holds ParseURLSegments' options; nil means the defaults.
+type URLSegmentsArgs struct {
+	// AllowDotSegments accepts "." and ".." segments, which joining resolves,
+	// so that ".." removes the segment before it.
+	AllowDotSegments bool
+}
+
+// ParseURLSegments returns s as a URLSegments. s must hold one or more segments
+// separated by "/", each of which passes ParseURLSegment. One "/" may begin s
+// and one may end it, but no segment may be empty.
+//
+// An error wraps ErrInvalidURLSegments and the sentinel of the first rule s
+// breaks. args may be nil.
+func ParseURLSegments(s string, args *URLSegmentsArgs) (uss URLSegments, err error) {
+	kvs, rule := checkURLSegments(s, args != nil && args.AllowDotSegments)
+	if rule != nil {
+		err = newParseErr(ErrInvalidURLSegments, rule, s, kvs)
 		goto end
 	}
 	uss = URLSegments(s)
@@ -18,9 +33,28 @@ end:
 	return uss, err
 }
 
-// URLSegments is one or more segments of a URL's path, separated by "/"
-// whatever the OS.
-type URLSegments string
+// checkURLSegments returns the sentinel of the first rule s breaks, with
+// metadata about it, or a nil rule when s passes them all.
+func checkURLSegments(s string, allowDots bool) (kvs []ErrKV, rule error) {
+	trimmed := strings.TrimSuffix(strings.TrimPrefix(s, "/"), "/")
+	if trimmed == "" {
+		rule = ErrEmpty
+		goto end
+	}
+	for seg := range strings.SplitSeq(trimmed, "/") {
+		if seg == "" {
+			rule = ErrEmptySegment
+			goto end
+		}
+		kvs, rule = checkURLSegment(seg, allowDots)
+		if rule != nil {
+			kvs = append([]ErrKV{StringKV("segment", seg)}, kvs...)
+			goto end
+		}
+	}
+end:
+	return kvs, rule
+}
 
 // Base returns the last segment of uss, following path.Base's rules.
 func (uss URLSegments) Base() URLSegment {

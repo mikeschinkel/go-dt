@@ -454,23 +454,23 @@ func TestDirPath_ParseDirPathAndParseDirPaths(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			gotDp, err := dt.ParseDirPath(tt.input)
+			gotDp, err := dt.ParseHostDirPath(tt.input, nil)
 			if !errors.Is(err, tt.wantErr) {
-				t.Fatalf("ParseDirPath() error = %v, wantErr %v", err, tt.wantErr)
+				t.Fatalf("ParseHostDirPath() error = %v, wantErr %v", err, tt.wantErr)
 			}
 			if gotDp != tt.wantDp {
-				t.Fatalf("ParseDirPath() gotDp = %q, want %q", gotDp, tt.wantDp)
+				t.Fatalf("ParseHostDirPath() gotDp = %q, want %q", gotDp, tt.wantDp)
 			}
 		})
 	}
 
-	t.Run("ParseDirPaths collects errors", func(t *testing.T) {
-		got, err := dt.ParseDirPaths([]string{string(tree.root), ""})
+	t.Run("ParseHostDirPaths collects errors", func(t *testing.T) {
+		got, err := dt.ParseHostDirPaths([]string{string(tree.root), ""}, nil)
 		if err == nil {
-			t.Fatalf("ParseDirPaths() error = nil, want non-nil")
+			t.Fatalf("ParseHostDirPaths() error = nil, want non-nil")
 		}
 		if len(got) != 1 || got[0] != tree.root {
-			t.Fatalf("ParseDirPaths() got = %v, want [%v]", got, tree.root)
+			t.Fatalf("ParseHostDirPaths() got = %v, want [%v]", got, tree.root)
 		}
 	})
 }

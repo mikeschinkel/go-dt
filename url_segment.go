@@ -5,21 +5,81 @@ import (
 	"strings"
 )
 
-// URLSegment is a segment of a URL's path. It always uses "/" as its
-// separator, whatever the OS.
+// URLSegment is exactly one segment of a URL's path, already percent-encoded.
+// It is not empty and holds no "/". ParseURLSegment states its rules.
 type URLSegment string
 
-func ParseURLSegment(s string) (uss URLSegment, err error) {
-	if s == "" {
-		err = NewErr(
-			ErrInvalidURLSegment,
-			ErrEmpty,
-		)
+// URLSegmentArgs holds ParseURLSegment's options; nil means the defaults.
+type URLSegmentArgs struct {
+	// AllowDotSegments accepts "." and "..", which joining resolves, so that
+	// ".." removes the segment before it.
+	AllowDotSegments bool
+}
+
+// ParseURLSegment returns s as a URLSegment. s must be non-empty and hold only
+// the characters RFC 3986 allows in a path segment: ASCII letters and digits,
+// any of -._~!$&'()*+,;=:@ and "%" followed by two hex digits. "." and "..",
+// also when written with %2e, are refused unless args allows them.
+//
+// An error wraps ErrInvalidURLSegment and the sentinel of the first rule s
+// breaks. args may be nil.
+func ParseURLSegment(s string, args *URLSegmentArgs) (us URLSegment, err error) {
+	kvs, rule := checkURLSegment(s, args != nil && args.AllowDotSegments)
+	if rule != nil {
+		err = newParseErr(ErrInvalidURLSegment, rule, s, kvs)
 		goto end
 	}
-	uss = URLSegment(s)
+	us = URLSegment(s)
 end:
-	return uss, err
+	return us, err
+}
+
+// checkURLSegment returns the sentinel of the first rule s breaks as one URL
+// path segment, with metadata about it, or a nil rule when s passes them all.
+func checkURLSegment(s string, allowDots bool) (kvs []ErrKV, rule error) {
+	if s == "" {
+		rule = ErrEmpty
+		goto end
+	}
+	for i := 0; i < len(s); i++ {
+		switch {
+		case isURLSegmentByte(s[i]):
+			continue
+		case s[i] == '%' && i+2 < len(s) && isHexDigit(s[i+1]) && isHexDigit(s[i+2]):
+			i += 2
+			continue
+		case s[i] == '%':
+			rule = ErrInvalidPercentEncoding
+		case s[i] == '/':
+			rule = ErrContainsSlash
+		default:
+			rule = ErrInvalidCharacter
+		}
+		kvs = []ErrKV{IntKV("position", i)}
+		goto end
+	}
+	if !allowDots && isURLDotSegment(s) {
+		rule = ErrDotSegment
+	}
+end:
+	return kvs, rule
+}
+
+// isURLSegmentByte reports whether RFC 3986 allows c, unencoded, in a path
+// segment.
+func isURLSegmentByte(c byte) bool {
+	switch {
+	case 'a' <= c && c <= 'z', 'A' <= c && c <= 'Z', '0' <= c && c <= '9':
+		return true
+	}
+	return strings.IndexByte("-._~!$&'()*+,;=:@", c) >= 0
+}
+
+// isURLDotSegment reports whether s is "." or "..", with each period plain or
+// percent-encoded, which browsers treat alike.
+func isURLDotSegment(s string) bool {
+	s = strings.ReplaceAll(strings.ToLower(s), "%2e", ".")
+	return s == "." || s == ".."
 }
 
 // Contains reports whether substr is within us. It accepts a string,

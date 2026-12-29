@@ -150,7 +150,7 @@ These rules decide what belongs in `dt` and how it behaves:
 1. **No dependencies.** `dt` depends on nothing outside the Go standard library.
 2. **Self-contained types.** Using what a `dt` type provides requires no other package.
 3. **Types, their validation and their expected functionality.** `dt` defines types, validates them, and gives each the functionality developers expect of it, so code that uses them rarely needs a type cast.
-4. **The developer chooses the rules.** Sometimes a value cannot say which rules apply to it, as a `PathSegment` cannot say which OS it is for. Then the developer chooses, even when that takes a little more work. `dt` does not settle on a lowest common denominator, which would refuse some valid values and accept some invalid ones, and it does not assume that the host OS is the target. Where a default refuses something for safety, an option allows it.
+4. **The developer chooses the rules.** Sometimes a value cannot say which rules apply to it, as a `PathSegment` cannot say which OS it is for. Then the developer chooses, even when that takes a little more work. `dt` does not settle on a lowest common denominator, which would refuse some valid values and accept some invalid ones, and it does not assume that the host OS is the target: the host's rules apply only when the developer names them, as `ParseHostDirPath` does. Where a default refuses something for safety, an option allows it.
 
 ---
 
@@ -303,17 +303,52 @@ Types
 
 ## Parse Functions
 
-Many types in `dt` have associated `Parse<Type>()` functions:
+Parse functions turn a string into a `dt` type after checking it against the type's rules. A plain conversion, such as `dt.Filename(s)`, checks nothing, so use it only for a value you know is valid, such as a constant:
 
 ```go
-filename, err := dt.ParseFilename("config.json")
-url, err := dt.ParseURL("https://example.com")
+name, err := dt.ParseHostFilename("config.json", nil)
+url, err := dt.ParseURL("https://example.com", nil)
 version, err := dt.ParseVersion("1.2.3", nil)
 ```
 
-**Current Status:** These functions are currently lightweight casting functions. Over time, they will evolve to include robust validation similar to `url.Parse()` from the standard library.
+Every error wraps a sentinel for the type, such as `ErrInvalidFilename`, and one for the rule the value broke, such as `ErrTooLong`. A parser that has options takes a pointer to an args struct, where `nil` means the defaults.
 
-**Future Intent:** As validation is implemented progressively, the type hierarchy understanding will evolve to reflect validated constraints. This design ensures `dt` can add validation without breaking existing code.
+### Choosing a path parser
+
+Windows, macOS and Linux allow different names, and a path cannot say which OS it is for. So each filesystem path type has four parsers, and you choose:
+
+| Type | Linux | macOS | Windows | The OS the program runs on |
+|---|---|---|---|---|
+| `Filename` | `ParseLinuxFilename` | `ParseDarwinFilename` | `ParseWindowsFilename` | `ParseHostFilename` |
+| `Filepath` | `ParseLinuxFilepath` | `ParseDarwinFilepath` | `ParseWindowsFilepath` | `ParseHostFilepath` |
+| `DirPath` | `ParseLinuxDirPath` | `ParseDarwinDirPath` | `ParseWindowsDirPath` | `ParseHostDirPath`, `ParseHostDirPaths` |
+| `EntryPath` | `ParseLinuxEntryPath` | `ParseDarwinEntryPath` | `ParseWindowsEntryPath` | `ParseHostEntryPath` |
+| `RelFilepath` | `ParseLinuxRelFilepath` | `ParseDarwinRelFilepath` | `ParseWindowsRelFilepath` | `ParseHostRelFilepath` |
+| `RelDirPath` | `ParseLinuxRelDirPath` | `ParseDarwinRelDirPath` | `ParseWindowsRelDirPath` | `ParseHostRelDirPath` |
+| `PathSegment` | `ParseLinuxPathSegment` | `ParseDarwinPathSegment` | `ParseWindowsPathSegment` | `ParseHostPathSegment` |
+
+- **A path this machine will use:** call the Host parser. It applies the Windows rules on Windows, the macOS rules on macOS and iOS, and the Linux rules on any other OS.
+- **A path for another machine,** such as a name in an archive you are building for Windows users: call that OS's parser. It gives the same result wherever the program runs.
+
+### Rules for `Filepath`, `DirPath` and `EntryPath`
+
+- The path is not empty, and may be absolute or relative. It is not cleaned.
+- Each segment follows the rules of [`PathSegment`](#pathsegment) for the OS, except that `.` and `..` are allowed. So are repeated separators.
+- A `Filepath` must name a file: it does not end in a separator, `.` or `..`.
+- The Host parsers expand `~`, alone or before a separator, to the home directory. The others refuse it unless `AllowTilde` is set.
+- The length of the whole path is not checked, because the limit depends on how a program opens it.
+
+On Windows, `C:\a`, `\a`, `\\server\share\a` and relative paths may use `/` or `\`. In addition:
+
+| Form | Treatment |
+|---|---|
+| `C:a` | Refused unless `AllowDriveRelative` is set: it depends on the drive's current directory, and is often a typo for `C:\a` |
+| `\\?\C:\a`, `\\?\UNC\server\share\a`, `\\?\Volume{GUID}\a` | Accepted with `\` only. Windows takes these literally, so `.`, `..` and empty segments are refused, while a trailing space or period and a name such as `NUL` are accepted |
+| `\\.\pipe\a` | Refused unless `AllowDevicePaths` is set: it names a device |
+
+### Deprecated parsers
+
+`ParseFilepath`, `ParseDirPath`, `ParseDirPaths`, `ParseEntryPath`, `ParseRelFilepath` and `ParseRelDirPath` still work, and call the Host parser of the same name. Run `go fix ./...` to rewrite calls to them.
 
 ---
 
@@ -467,7 +502,7 @@ Directory path with tilde (`~`) prefix for user home directory expansion.
 - `Join(elems...)`, `Join2(a, b)` … `Join5(…)` — Join path components; `TildeEntryPath` has them too
 
 **Package Function:**
-- `ParseTildeDirPath(s string)` — Parse string as tilde directory path
+- `ParseTildeDirPath(s string)` — Parse string as tilde directory path. What follows `~` must be valid on the OS the program runs on
 
 **Example:**
 ```go
@@ -550,7 +585,15 @@ end:
 
 #### RelFilepath
 
-Represents a relative file path with protections against directory traversal attacks. Validates that the path does not attempt to escape the intended directory using `../` sequences.
+Represents the path of a file relative to some directory, such as a repository's root. Its parsers refuse a path that could leave that directory:
+
+- It is not empty or absolute, and has no `.` or `..` segment, no empty segment and no trailing separator.
+- Each segment follows the rules of [`PathSegment`](#pathsegment) for the OS.
+- The separator is `/` on every OS, as in git and `io/fs`. `ParseWindowsRelFilepath` also accepts `\` and returns `/`. The Linux and macOS parsers treat `\` as the ordinary character it is there.
+
+A `RelDirPath`, another name for `PathSegments`, follows the same rules, and `.` alone means the directory itself.
+
+`Join` and `Rel` use the running OS's separator and do not check their result; call `IsLocal()` to check that it stays within the directory.
 
 **Key Methods:**
 - `Dir()` — Parent directory
@@ -570,12 +613,9 @@ Represents a relative file path with protections against directory traversal att
 ```go
 func processUserFile(userPath string) (data []byte, err error) {
     var relPath dt.RelFilepath
-    var valid bool
 
-    relPath = dt.RelFilepath(userPath)
-    valid = relPath.ValidPath()
-    if !valid {
-        err = errors.New("invalid relative path")
+    relPath, err = dt.ParseHostRelFilepath(userPath, nil)
+    if err != nil {
         goto end
     }
 
@@ -688,7 +728,7 @@ end:
 
 #### Filename
 
-Filename without any path component.
+Filename without any path component. It follows the rules of [`PathSegment`](#pathsegment) for the OS, and is never `.` or `..`. Parse one with `ParseLinuxFilename`, `ParseDarwinFilename`, `ParseWindowsFilename` or `ParseHostFilename`.
 
 **Key Methods:**
 - `Ext()` — Extension as `FileExt`
@@ -755,7 +795,7 @@ A single filesystem path component.
 - `Contains(substr)` — Check substring presence
 - `JoinPathSegments(…)`, `JoinRelFilepath(…)` and their numbered forms — Join, returning `PathSegments` or a `RelFilepath`
 
-**Parsing:** a `PathSegment` cannot say which OS it is valid for, so there is one parser per OS and you choose. Each works on any host, takes a pointer to its own args struct (`nil` means the defaults), and returns a `PathSegment`.
+**Parsing:** a `PathSegment` cannot say which OS it is valid for, so there is one parser per OS and you choose. `ParseHostPathSegment` applies the rules of the OS the program runs on. Each of the others works on any host. Each takes a pointer to its own args struct (`nil` means the defaults), and returns a `PathSegment`.
 
 | Parser | Suits names on | Refuses |
 |---|---|---|
@@ -785,7 +825,9 @@ Working with URLs and URL components.
 
 #### URL
 
-Represents a syntactically valid Uniform Resource Locator.
+Represents an absolute Uniform Resource Locator, such as `https://example.com/a`.
+
+`ParseURL(s, args)` requires a scheme, `//` and a host, though a `file` URL needs no host. That refuses `localhost:3000/x`, which `net/url` reads as having the scheme `localhost`. Set `AllowOpaque` to accept URLs such as `mailto:a@example.com`. For a git remote, use [`GitRemoteURL`](#git-types).
 
 **Key Methods:**
 - `Parse()` — Parse into `*url.URL` for detailed access
@@ -814,7 +856,7 @@ func fetchData(endpoint string) (body []byte, err error) {
     var apiURL dt.URL
     var resp *http.Response
 
-    apiURL, err = dt.ParseURL(endpoint)
+    apiURL, err = dt.ParseURL(endpoint, nil)
     if err != nil {
         goto end
     }
@@ -838,7 +880,9 @@ end:
 #### URLSegments
 
 Represents URL path segments (parts separated by `/`). Its methods always use
-`/` as the separator, whatever the OS; a `\` is an ordinary character.
+`/` as the separator, whatever the OS.
+
+`ParseURLSegments(s, args)` checks each segment as `ParseURLSegment` does. One `/` may begin the value and one may end it, but no segment may be empty.
 
 **Key Methods:**
 - `Split()` — Split into `[]URLSegment`
@@ -866,6 +910,8 @@ joined := segments.Join2(dt.URLSegment("posts"), "7") // "api/v1/users/123/posts
 
 A single URL path component, semantically different from a `PathSegment`.
 
+`ParseURLSegment(s, args)` accepts the characters RFC 3986 allows in a path segment, with anything else percent-encoded. It refuses `.` and `..`, also written as `%2e`, because joining resolves them; set `AllowDotSegments` to accept them.
+
 **Key Methods:**
 - `Contains(substr)` — Report whether `substr` is within the segment; `substr`
   may be a `string`, `URLSegment` or `URLSegments` with no cast. Filesystem
@@ -877,12 +923,18 @@ A single URL path component, semantically different from a `PathSegment`.
 
 #### Identifier
 
-A string type representing validated identifiers suitable for Git references, semantic version components, and similar uses.
+A short name for something, such as a variable, a column or a record. Kinds of name differ in the characters they allow, and a value cannot say which kind it is, so you choose a parser:
 
-**Example:**
+| Parser | Accepts | Examples |
+|---|---|---|
+| `ParseSimpleIdentifier` | A letter or `_`, then letters, digits or `_` | `user_id`, `größe` |
+| `ParseDashDotIdentifier` | A letter, digit or `_`, then letters, digits, `_`, `-` or `.` | `plan-17`, `v1.2.3`, a UUID |
+
+Letters and digits are Unicode's, as in Go. Set `ASCIIOnly` for a name bound for somewhere that allows only ASCII.
+
 ```go
-ref := dt.Identifier("main")
-tag := dt.Identifier("v1.2.3")
+id, err := dt.ParseDashDotIdentifier("plan-17", nil)
+column, err := dt.ParseSimpleIdentifier(name, &dt.SimpleIdentifierArgs{ASCIIOnly: true})
 ```
 
 #### Version Types
@@ -1189,6 +1241,7 @@ Types for the names git uses, following the terms in [gitrevisions(7)](https://g
 | `GitBranchName` | A short branch name: `main`, `feature/login` | `refs/heads/<name>` is a valid `GitRef`, and the name does not begin with `-` and is not `HEAD` (as `git check-ref-format --branch`). |
 | `GitTagName` | A short tag name: `v1.0.0` | `refs/tags/<name>` is a valid `GitRef`, and the name does not begin with `-` and is not `HEAD`. |
 | `GitRemoteName` | A remote's name: `origin` | `refs/remotes/<name>/test` is a valid `GitRef`, as git checks it. |
+| `GitRemoteURL` | What `git remote get-url` prints: a URL, `git@github.com:org/repo.git` or a local path | A URL has a scheme git handles itself (`ssh`, `git`, `http`, `https`, `ftp`, `ftps`, `file`, `git+ssh`, `ssh+git`). No control characters, no leading or trailing whitespace, and no leading `-`, also in the user or host. `<helper>::<address>` and other schemes are refused, because git runs a separate program for them. |
 | `GitRevision` | Any expression naming one object: `HEAD~1`, `main^{tree}`, `v1:path`, `@{upstream}` | Not empty, no control characters, no leading or trailing space, does not begin with `-`. The gitrevisions(7) grammar is left to git, which reports a malformed revision when it uses one. |
 | `GitObjectID` | A full object name | Exactly 40 (SHA-1) or 64 (SHA-256) lowercase hex digits. |
 | `GitShortObjectID` | A full or shortened object name, as `git rev-parse --short` prints | 4 to 64 lowercase hex digits. |
@@ -1344,6 +1397,11 @@ rel := dt.PathSegments("docs").JoinRelFilepath("index.md")      // RelFilepath
 - `EntryPath`, `DirPath`, `RelPath`, `PathSegment` and `PathSegments`: `Contains(any)` became generic. It no longer accepts a `fmt.Stringer`; pass `x.String()` instead.
 - `URL` and `URLSegments`: the two-argument `Join(a, b)` became `Join2(a, b)`, `Join` became variadic, and `StrictJoin` was removed in favor of `Join`.
 - `Stat`, `FSStat` and `Chtimes` accept a `string` or a go-dt path type instead of any `~string` type.
+- `ParseURL`, `ParseURLSegment` and `ParseURLSegments` take a second parameter, for options, and check their input. Pass `nil` for the defaults. For a git remote, call `ParseGitRemoteURL` instead of `ParseURL`.
+- `ParseIdentifier` was removed. Call `ParseSimpleIdentifier` or `ParseDashDotIdentifier`.
+- `ParsePathSegments` was removed. It checked nothing, so convert with `dt.PathSegments(s)`, or call a `RelDirPath` parser to check the path.
+- `ParseFilepath`, `ParseDirPath`, `ParseDirPaths`, `ParseEntryPath`, `ParseRelFilepath` and `ParseRelDirPath` are deprecated and stricter. `ParseFilepath` now refuses an empty path and expands `~`. `go fix` replaces each with the Host parser it calls; see [Choosing a path parser](#choosing-a-path-parser).
+- The tilde parsers check the rest of the path, and their errors wrap a sentinel for the type as well as `ErrNotTildePath` or `ErrEmpty`.
 
 ## Type-Safe Join Functions
 

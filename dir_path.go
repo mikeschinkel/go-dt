@@ -8,34 +8,46 @@ import (
 	"strings"
 )
 
-func ParseDirPath(s string) (dp DirPath, err error) {
-	ep, err := ParseEntryPath(s)
-	return DirPath(ep), err
+// ParseDirPath is ParseHostDirPath with its defaults.
+//
+// Contract:
+//   - Deprecated: v0.9.0
+//   - RemoveAfter: v0.11.0 or 2027-07-31, whichever is later
+//   - Replacement: dt.ParseHostDirPath
+//
+// Deprecated: Use ParseHostDirPath, or the parser for the OS the value is for.
+//
+//go:fix inline
+func ParseDirPath(s string) (DirPath, error) {
+	return ParseHostDirPath(s, nil)
 }
 
-func ParseRelDirPath(s string) (_ RelDirPath, err error) {
-	return ParsePathSegments(s)
+// ParseRelDirPath is ParseHostRelDirPath with its defaults.
+//
+// Contract:
+//   - Deprecated: v0.9.0
+//   - RemoveAfter: v0.11.0 or 2027-07-31, whichever is later
+//   - Replacement: dt.ParseHostRelDirPath
+//
+// Deprecated: Use ParseHostRelDirPath, or the parser for the OS the value is for.
+//
+//go:fix inline
+func ParseRelDirPath(s string) (RelDirPath, error) {
+	return ParseHostRelDirPath(s, nil)
 }
 
-func ParsePathSegments(s string) (_ PathSegments, err error) {
-	// TODO: Add validation
-	return PathSegments(s), err
-}
-
-func ParseDirPaths(dirs []string) (dps []DirPath, err error) {
-	var errs []error
-	var dp DirPath
-
-	dps = make([]DirPath, 0, len(dirs))
-	for _, dir := range dirs {
-		dp, err = ParseDirPath(dir)
-		if err != nil {
-			errs = append(errs, err)
-			continue
-		}
-		dps = append(dps, dp)
-	}
-	return dps, CombineErrs(errs)
+// ParseDirPaths is ParseHostDirPaths with its defaults.
+//
+// Contract:
+//   - Deprecated: v0.9.0
+//   - RemoveAfter: v0.11.0 or 2027-07-31, whichever is later
+//   - Replacement: dt.ParseHostDirPaths
+//
+// Deprecated: Use ParseHostDirPaths, or the parser for the OS the value is for.
+//
+//go:fix inline
+func ParseDirPaths(dirs []string) ([]DirPath, error) {
+	return ParseHostDirPaths(dirs, nil)
 }
 
 func DirPathRead(dp DirPath) (des []DirEntry, err error) {
@@ -60,6 +72,11 @@ end:
 // It provides helper methods for working with directories while preserving
 // type safety and semantic clarity over raw strings.  A zero value is valid
 // but does not refer to any real directory.
+//
+// A parsed value is not empty, may end in a separator and need not be clean.
+// Which paths are valid depends on the OS, so there is a parser for each:
+// ParseLinuxDirPath, ParseDarwinDirPath and ParseWindowsDirPath.
+// ParseHostDirPath applies the rules of the OS the program runs on.
 type DirPath string
 
 // IMPORTANT: Currently I explicitly do not want String() methods and want to see if casting to string will meet all needs.

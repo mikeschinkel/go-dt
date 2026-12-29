@@ -1,6 +1,7 @@
 package dt
 
 import (
+	"runtime"
 	"strings"
 	"unicode/utf16"
 	"unicode/utf8"
@@ -67,20 +68,11 @@ type WindowsPathSegmentArgs struct {
 // An error wraps ErrInvalidPathSegment and the sentinel of the first rule s
 // breaks. args may be nil.
 func ParseLinuxPathSegment(s string, args *LinuxPathSegmentArgs) (ps PathSegment, err error) {
-	var rule error
-
-	allowDots := args != nil && args.AllowDotSegments
-	kvs, rule, done := checkCommonPathSegment(s, allowDots)
-	if done {
-		goto end
+	rules := segmentRules{target: linuxTarget}
+	if args != nil {
+		rules.allowDots = args.AllowDotSegments
 	}
-	kvs, rule = checkUnixPathSegment(s)
-	if rule != nil {
-		goto end
-	}
-	kvs, rule = checkPathSegmentLen(len(s))
-end:
-	return newPathSegment(s, rule, kvs)
+	return parsePathSegment[PathSegment](s, rules, ErrInvalidPathSegment)
 }
 
 // ParseDarwinPathSegment returns s as a PathSegment that is valid as one name
@@ -98,24 +90,11 @@ end:
 // An error wraps ErrInvalidPathSegment and the sentinel of the first rule s
 // breaks. args may be nil.
 func ParseDarwinPathSegment(s string, args *DarwinPathSegmentArgs) (ps PathSegment, err error) {
-	var rule error
-
-	allowDots := args != nil && args.AllowDotSegments
-	kvs, rule, done := checkCommonPathSegment(s, allowDots)
-	if done {
-		goto end
+	rules := segmentRules{target: darwinTarget}
+	if args != nil {
+		rules.allowDots = args.AllowDotSegments
 	}
-	kvs, rule = checkUnixPathSegment(s)
-	if rule != nil {
-		goto end
-	}
-	if !utf8.ValidString(s) {
-		rule = ErrInvalidUTF8
-		goto end
-	}
-	kvs, rule = checkPathSegmentLen(utf16Len(s))
-end:
-	return newPathSegment(s, rule, kvs)
+	return parsePathSegment[PathSegment](s, rules, ErrInvalidPathSegment)
 }
 
 // ParseWindowsPathSegment returns s as a PathSegment that is valid as one name
@@ -143,43 +122,177 @@ end:
 // An error wraps ErrInvalidPathSegment and the sentinel of the first rule s
 // breaks. args may be nil.
 func ParseWindowsPathSegment(s string, args *WindowsPathSegmentArgs) (ps PathSegment, err error) {
-	var rule error
-	var build WindowsBuild
+	rules := segmentRules{target: windowsTarget}
+	if args != nil {
+		rules.allowDots = args.AllowDotSegments
+		rules.build = args.Build
+	}
+	return parsePathSegment[PathSegment](s, rules, ErrInvalidPathSegment)
+}
 
-	allowDots := args != nil && args.AllowDotSegments
-	kvs, rule, done := checkCommonPathSegment(s, allowDots)
+// HostPathSegmentArgs holds ParseHostPathSegment's options; nil means the
+// defaults.
+type HostPathSegmentArgs struct {
+	// AllowDotSegments accepts "." and "..", which name the current and the
+	// parent directory.
+	AllowDotSegments bool
+}
+
+// ParseHostPathSegment returns s as a PathSegment that is valid as one name on
+// the OS the program runs on. It applies ParseWindowsPathSegment's rules on
+// Windows, ParseDarwinPathSegment's on macOS and iOS, and
+// ParseLinuxPathSegment's on every other OS.
+//
+// Use it for names this machine will use. For a name meant for another
+// machine, call that OS's parser.
+//
+// An error wraps ErrInvalidPathSegment and the sentinel of the first rule s
+// breaks. args may be nil.
+func ParseHostPathSegment(s string, args *HostPathSegmentArgs) (ps PathSegment, err error) {
+	rules := segmentRules{target: hostTarget()}
+	if args != nil {
+		rules.allowDots = args.AllowDotSegments
+	}
+	return parsePathSegment[PathSegment](s, rules, ErrInvalidPathSegment)
+}
+
+// targetOS is the OS whose rules a parser applies.
+type targetOS uint8
+
+const (
+	linuxTarget targetOS = iota
+	darwinTarget
+	windowsTarget
+)
+
+// hostTarget returns the rules the Host parsers apply: those of the running OS
+// on Windows, macOS and iOS, and Linux's on any other.
+func hostTarget() (target targetOS) {
+	switch runtime.GOOS {
+	case "windows":
+		target = windowsTarget
+	case "darwin", "ios":
+		target = darwinTarget
+	default:
+		target = linuxTarget
+	}
+	return target
+}
+
+// isSeparator reports whether c separates path segments on t.
+func (t targetOS) isSeparator(c byte) bool {
+	return c == '/' || (c == '\\' && t == windowsTarget)
+}
+
+// segmentRules says how to check one path segment.
+type segmentRules struct {
+	target targetOS
+
+	// allowDots accepts "." and "..".
+	allowDots bool
+
+	// build is the version of Windows; zero means the running Windows, if any.
+	build WindowsBuild
+}
+
+// parsePathSegment returns s as an S when it passes rules, and otherwise an
+// empty S with an error wrapping typeErr and the sentinel of the rule broken.
+func parsePathSegment[S PathSegment | Filename](s string, rules segmentRules, typeErr error) (seg S, err error) {
+	kvs, rule := checkPathSegment(s, rules)
+	if rule != nil {
+		err = newParseErr(typeErr, rule, s, kvs)
+		goto end
+	}
+	seg = S(s)
+end:
+	return seg, err
+}
+
+// newParseErr returns the error of a parser that refused s: it wraps the
+// type's sentinel and the sentinel of the rule s broke.
+func newParseErr(typeErr, rule error, s string, kvs []ErrKV) error {
+	return NewErr(typeErr, rule, StringKV("input", s), kvs)
+}
+
+// checkPathSegment returns the sentinel of the first rule s breaks as one path
+// segment, with metadata about it, or a nil rule when s passes them all.
+func checkPathSegment(s string, rules segmentRules) (kvs []ErrKV, rule error) {
+	kvs, rule, done := checkCommonPathSegment(s, rules.allowDots)
 	if done {
 		goto end
 	}
-	kvs, rule = checkWindowsCharacters(s)
+	switch rules.target {
+	case windowsTarget:
+		kvs, rule = checkWindowsPathSegment(s, rules.build)
+	case darwinTarget:
+		kvs, rule = checkDarwinPathSegment(s)
+	default:
+		kvs, rule = checkLinuxPathSegment(s)
+	}
+end:
+	return kvs, rule
+}
+
+// checkLinuxPathSegment applies the rules particular to Linux.
+func checkLinuxPathSegment(s string) (kvs []ErrKV, rule error) {
+	kvs, rule = checkUnixPathSegment(s)
 	if rule != nil {
 		goto end
 	}
-	if args != nil {
-		build = args.Build
+	kvs, rule = checkPathSegmentLen(len(s))
+end:
+	return kvs, rule
+}
+
+// checkDarwinPathSegment applies the rules particular to Darwin.
+func checkDarwinPathSegment(s string) (kvs []ErrKV, rule error) {
+	kvs, rule = checkUnixPathSegment(s)
+	if rule != nil {
+		goto end
+	}
+	if !utf8.ValidString(s) {
+		rule = ErrInvalidUTF8
+		goto end
+	}
+	kvs, rule = checkPathSegmentLen(utf16Len(s))
+end:
+	return kvs, rule
+}
+
+// checkWindowsPathSegment applies the rules particular to Windows. s must not
+// be empty.
+func checkWindowsPathSegment(s string, build WindowsBuild) (kvs []ErrKV, rule error) {
+	kvs, rule = checkWindowsLiteralSegment(s)
+	if rule != nil {
+		goto end
+	}
+	switch s[len(s)-1] {
+	case ' ':
+		rule = ErrTrailingSpace
+		goto end
+	case '.':
+		rule = ErrTrailingPeriod
+		goto end
 	}
 	if build == 0 {
 		build = hostWindowsBuild()
 	}
 	kvs, rule = checkWindowsDeviceName(s, build)
+end:
+	return kvs, rule
+}
+
+// checkWindowsLiteralSegment applies the Windows rules that hold even in a
+// \\?\ path, which Windows takes literally: no control or reserved character,
+// and the length limit.
+func checkWindowsLiteralSegment(s string) (kvs []ErrKV, rule error) {
+	kvs, rule = checkWindowsCharacters(s)
 	if rule != nil {
 		goto end
 	}
 	kvs, rule = checkPathSegmentLen(utf16Len(s))
 end:
-	return newPathSegment(s, rule, kvs)
-}
-
-// newPathSegment returns s as a PathSegment when rule is nil, and otherwise an
-// empty PathSegment with an error wrapping ErrInvalidPathSegment and rule.
-func newPathSegment(s string, rule error, kvs []ErrKV) (ps PathSegment, err error) {
-	if rule != nil {
-		err = NewErr(ErrInvalidPathSegment, rule, StringKV("input", s), kvs)
-		goto end
-	}
-	ps = PathSegment(s)
-end:
-	return ps, err
+	return kvs, rule
 }
 
 // checkCommonPathSegment applies the rules every OS shares: s is non-empty and
@@ -216,8 +329,7 @@ end:
 }
 
 // checkWindowsCharacters applies Windows's character rules: no control or
-// reserved character anywhere, and no space or period at the end. s must not
-// be empty.
+// reserved character.
 func checkWindowsCharacters(s string) (kvs []ErrKV, rule error) {
 	for i, r := range s {
 		switch {
@@ -230,12 +342,6 @@ func checkWindowsCharacters(s string) (kvs []ErrKV, rule error) {
 		}
 		kvs = []ErrKV{IntKV("position", i), StringKV("character", string(r))}
 		goto end
-	}
-	switch s[len(s)-1] {
-	case ' ':
-		rule = ErrTrailingSpace
-	case '.':
-		rule = ErrTrailingPeriod
 	}
 end:
 	return kvs, rule

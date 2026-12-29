@@ -3,10 +3,12 @@ package dt
 import (
 	"net/http"
 	"net/url"
+	"strings"
 )
 
-// URL is a string that contains a syntactically valid Uniform Resource Locator
-// A valid URL would be parsed without error by net/url.URL.Parse().
+// URL is an absolute Uniform Resource Locator, such as https://example.com/a,
+// that net/url can parse. ParseURL states its rules. A git remote may use a form
+// that is not a URL; GitRemoteURL holds those.
 type URL string
 
 // GET performs an HTTP get on the URL receiver given its
@@ -57,10 +59,49 @@ func (u URL) JoinPath[S urlPathPart](elems ...S) (URL, error) {
 	return u.Join(elems...)
 }
 
-func ParseURL(s string) (u URL, err error) {
-	// TODO Add some validation here
-	//  This needs to handle git@hithub.com:org/repo.git as well as http(s)://
-	//  Do we need a dt.HTTPURL for http(s) specific URLs?
+// URLArgs holds ParseURL's options; nil means the defaults.
+type URLArgs struct {
+	// AllowOpaque accepts a URL without "//" after its scheme, such as
+	// mailto:a@example.com. It also accepts localhost:3000/x, which net/url
+	// reads as having the scheme localhost.
+	AllowOpaque bool
+}
+
+// ParseURL returns s as a URL. net/url must be able to parse s, and s must have
+// a scheme followed by "//" and a host, though a file URL needs no host. args
+// can allow a URL without the "//".
+//
+// An error wraps ErrInvalidURL and the sentinel of the first rule s breaks:
+// ErrEmpty, ErrMalformedURL, ErrMissingScheme, ErrOpaqueURL or ErrMissingHost.
+// args may be nil.
+func ParseURL(s string, args *URLArgs) (u URL, err error) {
+	var parsed *url.URL
+	var rule error
+
+	if s == "" {
+		err = newParseErr(ErrInvalidURL, ErrEmpty, s, nil)
+		goto end
+	}
+	parsed, err = url.Parse(s)
+	if err != nil {
+		err = NewErr(ErrInvalidURL, ErrMalformedURL, StringKV("input", s), err)
+		goto end
+	}
+	switch {
+	case parsed.Scheme == "":
+		rule = ErrMissingScheme
+	case !strings.HasPrefix(s[len(parsed.Scheme):], "://"):
+		if args == nil || !args.AllowOpaque {
+			rule = ErrOpaqueURL
+		}
+	case parsed.Hostname() == "" && parsed.Scheme != "file":
+		rule = ErrMissingHost
+	}
+	if rule != nil {
+		err = newParseErr(ErrInvalidURL, rule, s, nil)
+		goto end
+	}
 	u = URL(s)
+end:
 	return u, err
 }

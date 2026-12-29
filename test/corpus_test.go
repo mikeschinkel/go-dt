@@ -3,6 +3,8 @@ package test
 import (
 	"os"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/mikeschinkel/go-dt"
@@ -22,12 +24,17 @@ func TestFuzzCorpus(t *testing.T) {
 
 	// Find all fuzz test directories
 	fuzzTests := []string{
-		"FuzzParseDirPath",
-		"FuzzParseDirPaths",
+		"FuzzParseHostDirPath",
+		"FuzzParseHostDirPaths",
 		"FuzzDirPathJoin",
 		"FuzzFilepath",
 		"FuzzFilename",
-		"FuzzParsePathSegments",
+		"FuzzPerOSPathSegmentParsers",
+		"FuzzPathParsers",
+		"FuzzRelPathParsers",
+		"FuzzURLParsers",
+		"FuzzParseGitRemoteURL",
+		"FuzzIdentifierParsers",
 	}
 
 	for _, fuzzTest := range fuzzTests {
@@ -66,18 +73,28 @@ func TestFuzzCorpus(t *testing.T) {
 
 					// Run the appropriate test based on fuzz test name
 					switch fuzzTest {
-					case "FuzzParseDirPath":
-						runParseDirPathCorpus(t, data)
-					case "FuzzParseDirPaths":
-						runParseDirPathsCorpus(t, data)
+					case "FuzzParseHostDirPath":
+						runParseHostDirPathCorpus(t, data)
+					case "FuzzParseHostDirPaths":
+						runParseHostDirPathsCorpus(t, data)
 					case "FuzzDirPathJoin":
 						runDirPathJoinCorpus(t, data)
 					case "FuzzFilepath":
 						runFilepathCorpus(t, data)
 					case "FuzzFilename":
 						runFilenameCorpus(t, data)
-					case "FuzzParsePathSegments":
+					case "FuzzPerOSPathSegmentParsers":
 						checkPathSegmentParsers(t, extractStringFromCorpus(data))
+					case "FuzzPathParsers":
+						checkPathParserInvariants(t, extractStringFromCorpus(data))
+					case "FuzzRelPathParsers":
+						checkRelPathParserInvariants(t, extractStringFromCorpus(data))
+					case "FuzzURLParsers":
+						checkURLParserInvariants(t, extractStringFromCorpus(data))
+					case "FuzzParseGitRemoteURL":
+						checkGitRemoteURLInvariants(t, extractStringFromCorpus(data))
+					case "FuzzIdentifierParsers":
+						checkIdentifierInvariants(t, extractStringFromCorpus(data))
 					}
 				})
 			}
@@ -85,7 +102,7 @@ func TestFuzzCorpus(t *testing.T) {
 	}
 }
 
-func runParseDirPathCorpus(t *testing.T, data []byte) {
+func runParseHostDirPathCorpus(t *testing.T, data []byte) {
 	// Extract the string from the corpus file
 	// Go's fuzzing format: "go test fuzz v1\nstring(\"...\")\n"
 	input := extractStringFromCorpus(data)
@@ -93,29 +110,29 @@ func runParseDirPathCorpus(t *testing.T, data []byte) {
 	// Should not panic
 	defer func() {
 		if r := recover(); r != nil {
-			t.Errorf("ParseDirPath panicked with input: %q, panic: %v", input, r)
+			t.Errorf("ParseHostDirPath panicked with input: %q, panic: %v", input, r)
 		}
 	}()
 
-	_, err := dt.ParseDirPath(input)
+	_, err := dt.ParseHostDirPath(input, nil)
 	if err == nil {
 		// If it succeeds, verify the result is usable
-		dp, _ := dt.ParseDirPath(input)
+		dp, _ := dt.ParseHostDirPath(input, nil)
 		_ = string(dp)
 	}
 }
 
-func runParseDirPathsCorpus(t *testing.T, data []byte) {
+func runParseHostDirPathsCorpus(t *testing.T, data []byte) {
 	input := extractStringFromCorpus(data)
 
 	defer func() {
 		if r := recover(); r != nil {
-			t.Errorf("ParseDirPaths panicked with input: %q, panic: %v", input, r)
+			t.Errorf("ParseHostDirPaths panicked with input: %q, panic: %v", input, r)
 		}
 	}()
 
 	paths := []string{input}
-	_, _ = dt.ParseDirPaths(paths)
+	_, _ = dt.ParseHostDirPaths(paths, nil)
 }
 
 func runDirPathJoinCorpus(t *testing.T, data []byte) {
@@ -161,35 +178,26 @@ func runFilenameCorpus(t *testing.T, data []byte) {
 	_ = string(fn)
 }
 
-// extractStringFromCorpus extracts a string value from Go's fuzz corpus format
+// extractStringFromCorpus returns the first string value in a file of Go's fuzz
+// corpus format, or "" when it has none.
 func extractStringFromCorpus(data []byte) string {
-	// Simple extraction - corpus format is: "go test fuzz v1\nstring(\"...\")\n"
-	// For production use, you might want more robust parsing
-	str := string(data)
-
-	// Skip the header line
-	if len(str) > 0 {
-		// This is a simplified version - real corpus parsing would be more robust
-		return str
-	}
-
-	return ""
+	return extractStringsFromCorpus(data, 1)[0]
 }
 
-// extractStringsFromCorpus extracts multiple string values from corpus
+// extractStringsFromCorpus returns the first count string values in a file of
+// Go's fuzz corpus format, which after a header line has one Go literal, such
+// as string("a"), on each line.
 func extractStringsFromCorpus(data []byte, count int) []string {
-	// Simplified - for multi-parameter fuzzing
 	result := make([]string, count)
-	str := extractStringFromCorpus(data)
-
-	// For now, just split the string
-	// In real usage, the corpus format would properly encode multiple values
-	if count > 0 {
-		result[0] = str
-		if count > 1 {
-			result[1] = str
+	n := 0
+	for line := range strings.Lines(string(data)) {
+		quoted, isString := strings.CutPrefix(strings.TrimSpace(line), "string(")
+		value, err := strconv.Unquote(strings.TrimSuffix(quoted, ")"))
+		if !isString || err != nil || n == count {
+			continue
 		}
+		result[n] = value
+		n++
 	}
-
 	return result
 }

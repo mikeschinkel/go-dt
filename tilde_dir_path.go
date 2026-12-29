@@ -1,16 +1,14 @@
 package dt
 
+// TildeDirPath is the path of a directory in the user's home directory: "~" and a
+// separator followed by the rest of the path, or "~" alone.
 type TildeDirPath string
 
+// ParseTildeDirPath returns s as a TildeDirPath, by ParseTildeEntryPath's rules.
+//
+// An error wraps ErrInvalidTildeDirPath and the sentinel of the first rule s breaks.
 func ParseTildeDirPath(s string) (tdp TildeDirPath, err error) {
-	var tep TildeEntryPath
-	tep, err = ParseTildeEntryPath(s)
-	if err != nil {
-		goto end
-	}
-	tdp = TildeDirPath(tep)
-end:
-	return tdp, err
+	return parseTildePath[TildeDirPath](s, false, ErrInvalidTildeDirPath)
 }
 
 func (tdp TildeDirPath) Expand() (_ DirPath, err error) {

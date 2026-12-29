@@ -6,7 +6,7 @@ import (
 	"github.com/mikeschinkel/go-dt"
 )
 
-func TestParseDirPath(t *testing.T) {
+func TestParseHostDirPath(t *testing.T) {
 	tests := []struct {
 		name    string
 		input   string
@@ -47,19 +47,19 @@ func TestParseDirPath(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := dt.ParseDirPath(tt.input)
+			got, err := dt.ParseHostDirPath(tt.input, nil)
 			if (err != nil) != tt.wantErr {
-				t.Errorf("ParseDirPath() error = %v, wantErr %v", err, tt.wantErr)
+				t.Errorf("ParseHostDirPath() error = %v, wantErr %v", err, tt.wantErr)
 				return
 			}
 			if got != tt.want {
-				t.Errorf("ParseDirPath() = %v, want %v", got, tt.want)
+				t.Errorf("ParseHostDirPath() = %v, want %v", got, tt.want)
 			}
 		})
 	}
 }
 
-func TestParseDirPaths(t *testing.T) {
+func TestParseHostDirPaths(t *testing.T) {
 	tests := []struct {
 		name    string
 		input   []string
@@ -86,18 +86,18 @@ func TestParseDirPaths(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := dt.ParseDirPaths(tt.input)
+			got, err := dt.ParseHostDirPaths(tt.input, nil)
 			if (err != nil) != tt.wantErr {
-				t.Errorf("ParseDirPaths() error = %v, wantErr %v", err, tt.wantErr)
+				t.Errorf("ParseHostDirPaths() error = %v, wantErr %v", err, tt.wantErr)
 				return
 			}
 			if len(got) != len(tt.want) {
-				t.Errorf("ParseDirPaths() length = %v, want %v", len(got), len(tt.want))
+				t.Errorf("ParseHostDirPaths() length = %v, want %v", len(got), len(tt.want))
 				return
 			}
 			for i := range got {
 				if got[i] != tt.want[i] {
-					t.Errorf("ParseDirPaths()[%d] = %v, want %v", i, got[i], tt.want[i])
+					t.Errorf("ParseHostDirPaths()[%d] = %v, want %v", i, got[i], tt.want[i])
 				}
 			}
 		})

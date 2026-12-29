@@ -6,6 +6,12 @@ import (
 	"path/filepath"
 )
 
+// Filename is one path segment that names a file, with its extension if it has
+// one. It holds no separator and is not empty, "." or "..".
+//
+// Which other names are valid depends on the OS, so there is a parser for each:
+// ParseLinuxFilename, ParseDarwinFilename and ParseWindowsFilename.
+// ParseHostFilename applies the rules of the OS the program runs on.
 type Filename string
 
 func (fn Filename) Ext() FileExt {

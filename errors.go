@@ -25,11 +25,59 @@ var (
 	ErrInvalidPathSegments = ErrInvalidRelDirPath
 	ErrInvalidPathSegment  = errors.New("invalid path segment")
 	// ErrDotSegment marks a path segment that is "." or "..".
-	ErrDotSegment          = errors.New("is '.' or '..'")
+	ErrDotSegment = errors.New("is '.' or '..'")
+	// ErrInvalidFilename marks a value that is not one valid file name.
+	ErrInvalidFilename = errors.New("invalid filename")
+	// ErrInvalidDirPath marks a value that is not a valid directory path.
+	ErrInvalidDirPath = errors.New("invalid directory path")
+	// ErrInvalidEntryPath marks a value that is not a valid file or directory path.
+	ErrInvalidEntryPath = errors.New("invalid entry path")
+	// ErrInvalidTildeEntryPath marks a value that is not a valid path beginning with "~".
+	ErrInvalidTildeEntryPath = errors.New("invalid tilde entry path")
+	// ErrInvalidTildeDirPath marks a value that is not a valid directory path beginning with "~".
+	ErrInvalidTildeDirPath = errors.New("invalid tilde directory path")
+	// ErrInvalidTildeFilepath marks a value that is not a valid file path beginning with "~".
+	ErrInvalidTildeFilepath = errors.New("invalid tilde filepath")
+	// ErrInvalidURL marks a value ParseURL refuses.
+	ErrInvalidURL          = errors.New("invalid URL")
 	ErrInvalidURLSegment   = errors.New("invalid URL segment")
 	ErrInvalidURLSegments  = errors.New("invalid URL segments")
 	ErrInvalidIdentifier   = errors.New("invalid identifier")
 	ErrFailedTypeAssertion = errors.New("failed type assertion")
+
+	// ErrTildePath marks a path that begins with "~" where nothing expands it;
+	// set AllowTilde to accept it as a literal name.
+	ErrTildePath = errors.New("begins with an unexpanded '~'")
+	// ErrTrailingSeparator marks a path that ends in a separator but may not.
+	ErrTrailingSeparator = errors.New("trailing path separator")
+	// ErrEmptySegment marks a path with nothing between two separators.
+	ErrEmptySegment = errors.New("empty segment")
+	// ErrAbsolutePath marks a path that is absolute but must be relative.
+	ErrAbsolutePath = errors.New("absolute path")
+	// ErrDriveRelativePath marks a Windows path such as C:x, which depends on
+	// the drive's current directory; set AllowDriveRelative to accept it.
+	ErrDriveRelativePath = errors.New("relative to a drive's current directory")
+	// ErrDevicePath marks a Windows path that begins with \\.\; set
+	// AllowDevicePaths to accept it.
+	ErrDevicePath = errors.New("device path")
+	// ErrIncompleteUNCPath marks a Windows path that begins with two
+	// separators but lacks a server or a share.
+	ErrIncompleteUNCPath = errors.New("UNC path without both a server and a share")
+	// ErrInvalidVolume marks a Windows \\?\ path that does not go on with a
+	// drive, UNC\server\share or Volume{GUID}.
+	ErrInvalidVolume = errors.New("invalid volume")
+
+	// ErrMalformedURL marks a value net/url cannot parse.
+	ErrMalformedURL = errors.New("malformed URL")
+	// ErrMissingScheme marks a URL without a scheme.
+	ErrMissingScheme = errors.New("missing scheme")
+	// ErrMissingHost marks a URL or git remote without a host.
+	ErrMissingHost = errors.New("missing host")
+	// ErrMissingPath marks a git remote without a path.
+	ErrMissingPath = errors.New("missing path")
+	// ErrOpaqueURL marks a URL without "//" after its scheme, such as a mailto
+	// URL; set AllowOpaque to accept it.
+	ErrOpaqueURL = errors.New("no '//' after the scheme")
 
 	// ErrInvalidForOpen is used when ValidPath()==false
 	ErrInvalidForOpen = errors.New("invalid for open")
@@ -48,6 +96,8 @@ var (
 	ErrInvalidGitTagName = errors.New("invalid git tag name")
 	// ErrInvalidGitRemoteName marks a value git refuses as a remote name.
 	ErrInvalidGitRemoteName = errors.New("invalid git remote name")
+	// ErrInvalidGitRemoteURL marks a value ParseGitRemoteURL refuses.
+	ErrInvalidGitRemoteURL = errors.New("invalid git remote URL")
 	// ErrInvalidGitRevision marks a value that fails GitRevision's basic checks.
 	ErrInvalidGitRevision = errors.New("invalid git revision")
 	// ErrInvalidGitObjectID marks a value that is not a full SHA-1 or SHA-256 object name.
@@ -79,7 +129,7 @@ var (
 	//
 	// ErrLoneAt breaks git-check-ref-format(1) rule 9: the name is not the single character '@'.
 	// ErrLoneAt = errors.New("is '@'")
-	// ErrLeadingDash marks a value git would read as an option; check-ref-format(1) --branch refuses it.
+	// ErrLeadingDash marks a value, or a host in it, that git or ssh would read as an option.
 	ErrLeadingDash = errors.New("begins with '-'")
 	// ErrIsHEAD marks a branch or tag name of HEAD, which git-check-ref-format(1) --branch refuses.
 	ErrIsHEAD = errors.New("is 'HEAD'")
