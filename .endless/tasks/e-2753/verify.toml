@@ -1,0 +1,47 @@
+# Verification suite for E-2753 — per-OS path segment parsers in go-dt.
+# DO NOT EDIT unless you ARE E-2753. See .endless/tasks/CLAUDE.md.
+schema  = 1
+task    = "E-2753"
+targets = ["local", "windows"]
+
+# Build every module against the go-dt versions its go.mod requires, as CI and
+# consumers do, never against a local go.work.
+[env]
+GOWORK = "off"
+
+# This task's own tests first, as a fail-fast check. One of them runs only off
+# Windows and one only on it, so check that the right one ran.
+[[check]]
+name       = "the test of the default Windows build for this OS ran and passed"
+sh         = "cd test && go test -count=1 -v -run 'TestParseWindowsPathSegment_DefaultBuildOffWindows$' . 2>&1 | grep -c '^--- PASS: TestParseWindowsPathSegment_DefaultBuildOffWindows '"
+powershell = "Push-Location test; $n = @(go test -count=1 -v -run 'TestParseWindowsPathSegment_AgreesWithWindows$' . 2>&1 | Select-String -Pattern '^--- PASS: TestParseWindowsPathSegment_AgreesWithWindows ').Count; Pop-Location; Write-Output $n"
+equals     = "1"
+
+[[check]]
+name   = "test module tests, including the segment parser tests"
+runner = "gotest"
+dir    = "test"
+paths  = ["./..."]
+
+[[check]]
+name   = "root module tests"
+runner = "gotest"
+paths  = ["./..."]
+
+[[check]]
+name   = "dtx/test tests"
+runner = "gotest"
+dir    = "dtx/test"
+paths  = ["./..."]
+
+[[check]]
+name       = "go-dt has no dependencies"
+sh         = "go list -m all | wc -l | tr -d ' '"
+powershell = "Write-Output @(go list -m all).Count"
+equals     = "1"
+
+[[check]]
+name       = "dtx has no OS segment parsers or types left"
+sh         = "grep -rE 'ParseOSPathSegment|(Darwin|Linux|Windows)PathSegment' dtx | wc -l | tr -d ' '"
+powershell = "Write-Output @(Get-ChildItem dtx -Recurse -File | Select-String -Pattern 'ParseOSPathSegment|(Darwin|Linux|Windows)PathSegment').Count"
+equals     = "0"

@@ -27,6 +27,7 @@ func TestFuzzCorpus(t *testing.T) {
 		"FuzzDirPathJoin",
 		"FuzzFilepath",
 		"FuzzFilename",
+		"FuzzParsePathSegments",
 	}
 
 	for _, fuzzTest := range fuzzTests {
@@ -75,6 +76,8 @@ func TestFuzzCorpus(t *testing.T) {
 						runFilepathCorpus(t, data)
 					case "FuzzFilename":
 						runFilenameCorpus(t, data)
+					case "FuzzParsePathSegments":
+						checkPathSegmentParsers(t, extractStringFromCorpus(data))
 					}
 				})
 			}

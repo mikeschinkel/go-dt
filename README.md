@@ -143,6 +143,17 @@ Just as `gofmt` succeeds by being **good enough** rather than perfect, `dt` succ
 
 ---
 
+## Design Rules
+
+These rules decide what belongs in `dt` and how it behaves:
+
+1. **No dependencies.** `dt` depends on nothing outside the Go standard library.
+2. **Self-contained types.** Using what a `dt` type provides requires no other package.
+3. **Types, their validation and their expected functionality.** `dt` defines types, validates them, and gives each the functionality developers expect of it, so code that uses them rarely needs a type cast.
+4. **The developer chooses the rules.** Sometimes a value cannot say which rules apply to it, as a `PathSegment` cannot say which OS it is for. Then the developer chooses, even when that takes a little more work. `dt` does not settle on a lowest common denominator, which would refuse some valid values and accept some invalid ones, and it does not assume that the host OS is the target. Where a default refuses something for safety, an option allows it.
+
+---
+
 ## Design Choice: Methods Over Package Functions
 
 If you're coming from the Go standard library, you might notice that `dt` frequently uses **methods on types** rather than package-level functions:
@@ -743,6 +754,30 @@ A single filesystem path component.
 - `TrimPrefix(prefix)`, `TrimSuffix(suffix)` — Remove prefix/suffix
 - `Contains(substr)` — Check substring presence
 - `JoinPathSegments(…)`, `JoinRelFilepath(…)` and their numbered forms — Join, returning `PathSegments` or a `RelFilepath`
+
+**Parsing:** a `PathSegment` cannot say which OS it is valid for, so there is one parser per OS and you choose. Each works on any host, takes a pointer to its own args struct (`nil` means the defaults), and returns a `PathSegment`.
+
+| Parser | Suits names on | Refuses |
+|---|---|---|
+| `ParseLinuxPathSegment` | ext4, XFS, Btrfs | `/`, NUL, more than 255 bytes |
+| `ParseDarwinPathSegment` | APFS | `/`, NUL, invalid UTF-8, more than 255 UTF-16 code units |
+| `ParseWindowsPathSegment` | NTFS, FAT, exFAT | control characters, `< > : " / \ \| ? *`, a trailing space or period, reserved device names such as `NUL`, more than 255 UTF-16 code units |
+
+Choose by where the name will be stored, not by the OS your program runs on. A Linux program that writes to a FAT drive, or prepares files for Windows users, needs `ParseWindowsPathSegment`.
+
+- **Empty names, `.` and `..`:** every parser refuses them. `AllowDotSegments` accepts `.` and `..`.
+- **Windows version:** before Windows 11, a reserved name with an extension, such as `NUL.txt`, also means the device. Set `Build` to `WindowsPre11Build` or `Windows11OrLaterBuild` to say which rules you want. When unset, it is the running Windows or, on any other OS, the stricter rules from before Windows 11.
+
+```go
+ps, err := dt.ParseWindowsPathSegment(name, &dt.WindowsPathSegmentArgs{
+    Build: dt.Windows11OrLaterBuild,
+})
+if errors.Is(err, dt.ErrReservedDeviceName) {
+    // name is a device, such as NUL or COM1
+}
+```
+
+Every error wraps `ErrInvalidPathSegment` and the sentinel of the rule the name broke, such as `ErrDotSegment` or `ErrTooLong`.
 
 ### URL Types
 
@@ -1533,7 +1568,6 @@ Experimental types and utilities under evaluation for potential inclusion in the
 - `Panicf()` — Formatted panic function
 - `AssertType()` — Safe type assertion with panic fallback
 - `TempTestDir()`, `SetTestEnv()` — Testing and environment helpers
-- OS-specific path segment parsers (Windows, Darwin, Linux)
 - `EntryStatusError()` — Convert `EntryStatus` to error types
 
 **Package:** [`go-dt/dtx`](dtx)

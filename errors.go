@@ -24,6 +24,8 @@ var (
 	ErrInvalidRelDirPath   = errors.New("invalid relative directory segment")
 	ErrInvalidPathSegments = ErrInvalidRelDirPath
 	ErrInvalidPathSegment  = errors.New("invalid path segment")
+	// ErrDotSegment marks a path segment that is "." or "..".
+	ErrDotSegment          = errors.New("is '.' or '..'")
 	ErrInvalidURLSegment   = errors.New("invalid URL segment")
 	ErrInvalidURLSegments  = errors.New("invalid URL segments")
 	ErrInvalidIdentifier   = errors.New("invalid identifier")
@@ -117,7 +119,7 @@ var (
 	ErrInvalidDirectory                = errors.New("invalid directory")
 	ErrInvalidfileSystemEntryType      = errors.New("invalid file system entry type")
 	ErrControlCharacter                = errors.New("control character")
-	ErrInvalidCharacter                = errors.New("invalid charnacter")
+	ErrInvalidCharacter                = errors.New("invalid character")
 	ErrTrailingSpace                   = errors.New("trailing space")
 	ErrTrailingPeriod                  = errors.New("trailing period")
 	ErrReservedDeviceName              = errors.New("reserved device name")

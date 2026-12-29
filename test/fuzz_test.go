@@ -1,6 +1,7 @@
 package test
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/mikeschinkel/go-dt"
@@ -156,4 +157,64 @@ func FuzzFilename(f *testing.F) {
 		// Basic operations should not panic
 		_ = string(fn)
 	})
+}
+
+// FuzzParsePathSegments tests the per-OS path segment parsers with random
+// inputs: each returns either its input unchanged or an empty segment with an
+// error wrapping ErrInvalidPathSegment.
+func FuzzParsePathSegments(f *testing.F) {
+	seeds := []string{
+		"file.txt",
+		"",
+		".",
+		"..",
+		"a/b",
+		"a\\b",
+		"a:b",
+		"with spaces",
+		"trailing ",
+		"trailing.",
+		"NUL",
+		"nul .txt",
+		"COM\u00b9",
+		"a\x00b",
+		"a\xff",
+		"\U0001F600",
+	}
+
+	for _, seed := range seeds {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, input string) {
+		checkPathSegmentParsers(t, input)
+	})
+}
+
+// checkPathSegmentParsers fails t when a per-OS parser returns anything but
+// its input unchanged or an empty segment with an ErrInvalidPathSegment.
+func checkPathSegmentParsers(t *testing.T, input string) {
+	t.Helper()
+	linux, linuxErr := dt.ParseLinuxPathSegment(input, nil)
+	darwin, darwinErr := dt.ParseDarwinPathSegment(input, nil)
+	windows, windowsErr := dt.ParseWindowsPathSegment(input, nil)
+	results := []struct {
+		parser string
+		ps     dt.PathSegment
+		err    error
+	}{
+		{parser: "ParseLinuxPathSegment", ps: linux, err: linuxErr},
+		{parser: "ParseDarwinPathSegment", ps: darwin, err: darwinErr},
+		{parser: "ParseWindowsPathSegment", ps: windows, err: windowsErr},
+	}
+	for _, r := range results {
+		switch {
+		case r.err == nil && string(r.ps) != input:
+			t.Errorf("%s(%q) = %q, want the input unchanged", r.parser, input, r.ps)
+		case r.err != nil && r.ps != "":
+			t.Errorf("%s(%q) = %q with error %v, want an empty segment", r.parser, input, r.ps, r.err)
+		case r.err != nil && !errors.Is(r.err, dt.ErrInvalidPathSegment):
+			t.Errorf("%s(%q) error %v does not wrap ErrInvalidPathSegment", r.parser, input, r.err)
+		}
+	}
 }

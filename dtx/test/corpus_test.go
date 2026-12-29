@@ -18,7 +18,6 @@ func TestFuzzCorpus(t *testing.T) {
 	}
 
 	fuzzTests := []string{
-		"FuzzParseOSPathSegment",
 		"FuzzIsZero",
 	}
 
@@ -54,30 +53,12 @@ func TestFuzzCorpus(t *testing.T) {
 					}
 
 					switch fuzzTest {
-					case "FuzzParseOSPathSegment":
-						runParseOSPathSegmentCorpus(t, data)
 					case "FuzzIsZero":
 						runIsZeroCorpus(t, data)
 					}
 				})
 			}
 		})
-	}
-}
-
-func runParseOSPathSegmentCorpus(t *testing.T, data []byte) {
-	input := string(data)
-
-	defer func() {
-		if r := recover(); r != nil {
-			t.Errorf("ParseOSPathSegment panicked with input: %q, panic: %v", input, r)
-		}
-	}()
-
-	_, err := dtx.ParseOSPathSegment(input)
-	if err == nil {
-		ps, _ := dtx.ParseOSPathSegment(input)
-		_ = string(ps)
 	}
 }
 
