@@ -208,3 +208,7 @@ Planning go-dt's per-OS path segment parsers (E-2753), I proposed ParseMacOSPath
 ### [2026-12-28] WindowsPre11Build and Windows11OrLaterBuild, not Windows10Build and Windows11Build
 Planning ParseWindowsPathSegment's build argument (E-2753), I named the constants Windows10Build and Windows11Build. Mike said they feel wrong: each stands for a range of versions that share the same naming rules, not for one release. He offered WindowsPre11Build with WindowsPost10Build, or WindowsPre11Build with Windows11OrLaterBuild; the plan uses the second pair. The remark was about these constants.
 - **Project**: go-dt
+
+### [2026-12-28] Choosing per-OS parsers for go-dt was a task decision, not an architecture one
+While running /whats-left at the end of E-2753, I filed ED-1711: go-dt types never encode an OS, and the developer chooses the OS rules when parsing. Mike had it rejected, saying it is a task decision, not an architecture one. The choice was made while planning E-2753, and that task's plan and go-dt's README Design Rules already record it. This is about that one decision.
+- **Project**: go-dt
