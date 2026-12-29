@@ -18,7 +18,9 @@ The constants are named for the range of versions whose rules they select, becau
 
 Off Windows there is no running Windows to default to, so an unset build applies the stricter rules from before Windows 11. Wrongly refusing `NUL.txt` gives an error the developer can see and override; wrongly accepting it can lose data written on Windows 10.
 
-Linux and Darwin share an args type, and Windows has its own, so that a Windows build cannot be passed to a parser that would ignore it.
+## Why each parser has its own args type
+
+Mike asked for this on 2026-12-28: the Linux and Darwin options are the same today, but separate types let them diverge without breaking callers. He suggested deriving both from an unexported `pathSegmentArgs`. The plan declares the fields in each struct instead: `type LinuxPathSegmentArgs pathSegmentArgs` compiles and works for callers, but `go doc` would show the unexported name and hide the fields, and embedding the unexported type would stop callers in other packages from setting the field in a composite literal.
 
 ## Where the rules come from
 
