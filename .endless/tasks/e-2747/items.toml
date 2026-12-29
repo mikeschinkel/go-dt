@@ -12,6 +12,7 @@ id = "P2"
 kind = "deliverable"
 statement = "Tag v0.9.0 exists on origin, created by the Release workflow from main"
 verify = "git ls-remote --tags origin v0.9.0"
+post_land = true
 
 [[item]]
 id = "P3"
