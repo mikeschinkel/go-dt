@@ -69,7 +69,3 @@ To upgrade, fix the compile errors first, then run `go fix ./...` to replace the
 - `Expand` no longer drops the last element of a path starting with `..`.
 - `URLSegments.Base` and the URL joins use `/` on every OS.
 - `ToTilde` and `TrimTilde` accept `~/` on Windows.
-
-#### Known issue
-
-`go-fsfix` v0.2.2 calls `HasDotDotPrefix`, so it does not compile with this version. A `go-fsfix` release that requires v0.9.0 will follow.
