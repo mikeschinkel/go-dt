@@ -216,3 +216,7 @@ While running /whats-left at the end of E-2753, I filed ED-1711: go-dt types nev
 ### [2026-12-28] Offer deferral of go-dt parser rules as Mike's choice, not a settled fact
 Situation: planning E-2744, whose purpose is to give go-dt's parsers correct rules for v0.9.0. I recommended a minimal check for ParseFilepath, ParseDirPath and ParseEntryPath and supported it by stating that per-OS parsers can come later. Mike: 'My decision, not yours.' His reason: the parsers checked nothing only because he had put off working out the rules before AI; v0.9.0 is when he wants them made correct. In this planning, when work could be put off, present that as an option for Mike to choose with its cost, and do not use later availability as the argument for doing less now.
 - **Project**: go-dt
+
+### [2026-12-28] Attribute a decision to Mike only when Mike made it
+Situation: planning E-2744, I told Mike 'You decided to remove ParseRelDirPath because it would have no rules', repeating the task brief's 'decided by Mike'. Mike: 'No, you decided that for me in the prior session.' The brief was written by an agent session, and its attribution was wrong. The planning guide already says a statement written in another session is not settled authority; only an accepted decision, a glossary term or Mike's own words in the conversation are. When a brief claims Mike decided something, cite it as what the brief says and let Mike confirm it.
+- **Project**: go-dt
