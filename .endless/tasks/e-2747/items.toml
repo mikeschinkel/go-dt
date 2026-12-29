@@ -28,3 +28,8 @@ verify = "GOWORK=off go list -m github.com/mikeschinkel/go-dt@v0.9.0"
 id = "P5"
 kind = "exclusion"
 statement = "Does not release the dtx, appinfo or dtglob modules"
+
+[[item]]
+id = "P6"
+kind = "deliverable"
+statement = "README's v0.9.0 breaking-changes list matches the API diff from v0.8.0"
