@@ -224,3 +224,7 @@ Situation: planning E-2744, I told Mike 'You decided to remove ParseRelDirPath b
 ### [2026-12-29] Dispatching a release is not the whole release task
 While discussing whether Endless release tasks need plans (E-2844), I said E-2680 had already settled part of it because its release command takes only a version and a description. Mike corrected me: those are the inputs of the release workflow, while the release task's plan also covers the work around it, such as checking main, drafting the description, checking the README's breaking-changes list against the API diff, confirming the tag and module proxy, and saying which modules are not released. When comparing an existing design with what Mike asks for, compare the whole scope of each before saying one covers the other.
 - **Project**: go-dt
+
+### [2026-12-29] go-dt release notes do not name go-fsfix as a known issue
+While drafting go-dt v0.9.0's release description (E-2747), I added a Known issue section saying go-fsfix v0.2.2 does not compile with it. Mike had it removed: go-dt is a dependency of go-fsfix, not the other way around, so go-dt is independent of go-fsfix. Saying that anything calling the removed HasDotDotPrefix will fail is fine, since that is about go-dt's own API.
+- **Project**: go-dt
