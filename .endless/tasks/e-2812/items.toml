@@ -23,3 +23,9 @@ verify = "GOWORK=off go list -m github.com/mikeschinkel/go-dt/dtx@v0.4.0"
 id = "P4"
 kind = "exclusion"
 statement = "Does not release the root, appinfo or dtglob modules"
+
+[[item]]
+id = "P5"
+kind = "deliverable"
+statement = "origin/main contains E-2813's landed commit before the Release workflow runs"
+verify = "git fetch origin main && git show origin/main:dtx/go.mod | grep 'go-dt v0.9.1'"
