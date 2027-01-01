@@ -240,3 +240,7 @@ A prompt relayed from another session, about go-dt's EnsureUserHomeDir race, sai
 ### [2027-01-01] Whether Javert breaks on go-dt v0.9.x is Javert's concern
 While discussing a go-dt v0.9.1 fix that Javert had asked for, I warned that go-cliutil or Javert moving from v0.8.0 would also take v0.9.0's breaking changes. Mike said that is not this session's concern: it is Javert's, and Javert will deal with a breakage if it needs to.
 - **Project**: go-dt
+
+### [2027-01-01] Follow-up work is filed as a plan task so its own session discusses it
+After the go-dt home directory race was discussed in the E-2747 release session, I filed the fix (E-2850) as a bugfix with a finished plan. Mike asked why it was not a plan task: the new workflow files tasks as plans so that the discussion takes place in the task's own session, not in some unrelated session. Mike said this has happened several times since plan tasks were introduced. Calling the work a bugfix in conversation names what the task becomes (--type plan --becomes bugfix), not the type to file.
+- **Project**: go-dt
