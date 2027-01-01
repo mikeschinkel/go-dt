@@ -23,3 +23,14 @@ This is the approach an unrelated session (E-2747) drafted. It is a starting poi
 - **Mutex:** equally correct, with more code to protect a single value.
 - **`sync.Once`:** keeps the first value and the first error forever. go-cliutil's home directory tests each set their own `HOME` in one process, so they would break.
 - **Look it up on every `GetUserHomeDir`, ignoring errors:** stores nothing, but could return an empty path and loses the panic when `EnsureUserHomeDir` was never called. A later lookup cannot be guaranteed to succeed: Go reads `HOME` (`USERPROFILE` on Windows) each time, and anything in the process can clear it.
+
+## Draft plan items
+
+Drafted by the same session and never approved. They were removed as plan items because a task with unapproved items cannot be spawned.
+
+1. Calling `EnsureUserHomeDir` and `GetUserHomeDir` from many goroutines causes no data race. Verify: a test in `test/` that fails under `go test -race` before the fix and passes after it.
+2. Calling `SetLogger`, `Logger` and `EnsureLogger` from many goroutines causes no data race. Verify: a test in `test/` that fails under `go test -race` before the fix and passes after it.
+3. After `EnsureUserHomeDir` fails, `GetUserHomeDir` panics, even if an earlier `EnsureUserHomeDir` succeeded. Verify: a test in `test/`.
+4. `EnsureUserHomeDir` looks the home directory up on every call, so a changed `HOME` takes effect. Verify: a test in `test/`.
+5. `just ensure-valid` passes.
+6. Exclusion: does not change go-dt's exported API or its panic messages.
