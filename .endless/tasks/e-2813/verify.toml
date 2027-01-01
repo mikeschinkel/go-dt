@@ -1,0 +1,30 @@
+# Verification suite for E-2813 — bump dtx to go-dt v0.9.1.
+# DO NOT EDIT unless you ARE E-2813. See .endless/tasks/CLAUDE.md.
+schema  = 1
+task    = "E-2813"
+targets = ["local", "windows"]
+
+# Build dtx against the go-dt version its go.mod requires, as CI and consumers
+# do, never against a local go.work.
+[env]
+GOWORK = "off"
+
+# The two tests this task fixes on Windows, first as a fail-fast check.
+[[check]]
+name   = "DirPathScanner walks every depth (both determinism tests)"
+runner = "gotest"
+dir    = "dtx"
+tests  = ["TestDirPathScanner_Determinism", "TestDirPathScanner_DeterminismWithSkips"]
+paths  = ["."]
+
+[[check]]
+name   = "dtx tests"
+runner = "gotest"
+dir    = "dtx"
+paths  = ["./..."]
+
+[[check]]
+name   = "dtx/test tests"
+runner = "gotest"
+dir    = "dtx/test"
+paths  = ["./..."]
