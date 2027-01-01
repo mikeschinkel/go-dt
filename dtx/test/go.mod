@@ -3,7 +3,7 @@ module github.com/mikeschinkel/go-dt/dtx/test
 go 1.27.0
 
 require (
-	github.com/mikeschinkel/go-dt v0.6.1
+	github.com/mikeschinkel/go-dt v0.9.1
 	github.com/mikeschinkel/go-dt/dtx v0.2.1
 )
 
