@@ -33,6 +33,7 @@ v0.3.0 usually returned no error for a walk error. `NewDirPathScanner` also now 
 ## Steps
 
 1. On main, with the bump landed, `just ensure-valid` passes.
-2. Draft the release description from what changed in dtx since `dtx/v0.3.0`. List each removed API with its replacement, as above. Describe the change in how `DirPathScanner` handles walk errors.
-3. Mike dispatches the Release workflow, because agent sessions get a 403 from `gh workflow run`. The session hands him the exact command: `env -u GITHUB_TOKEN gh workflow run release.yml -f module=dtx -f version=v0.4.0 -f description=...`, then watches the run with `gh run watch`.
-4. Confirm the tag on origin and that the module proxy serves it: `GOWORK=off go list -m github.com/mikeschinkel/go-dt/dtx@v0.4.0`.
+2. Confirm origin/main contains E-2813's landed commit, and have main pushed if it does not. The Release workflow tags GitHub's main, so an unpushed bump would release dtx still requiring go-dt v0.6.1.
+3. Draft the release description from what changed in dtx since `dtx/v0.3.0`. List each removed API with its replacement, as above. Describe the change in how `DirPathScanner` handles walk errors.
+4. Mike dispatches the Release workflow, because agent sessions get a 403 from `gh workflow run`. The session hands him the exact command: `env -u GITHUB_TOKEN gh workflow run release.yml -f module=dtx -f version=v0.4.0 -f description=...`, then watches the run with `gh run watch`.
+5. Confirm the tag on origin and that the module proxy serves it: `GOWORK=off go list -m github.com/mikeschinkel/go-dt/dtx@v0.4.0`.
