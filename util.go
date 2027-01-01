@@ -22,9 +22,12 @@ func CloseOrLog(c io.Closer) {
 	}
 }
 
+// Logf writes msg and err to the standard log package, and also to the logger
+// set by SetLogger if there is one. It is safe for concurrent use.
 func Logf(msg string, err error) {
-	if logger != nil {
-		logger.Warn(msg, "error", err)
+	l := logger.Load()
+	if l != nil {
+		l.Warn(msg, "error", err)
 	}
 	log.Printf("%s; error=%v", msg, err)
 }

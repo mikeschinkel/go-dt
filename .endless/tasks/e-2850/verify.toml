@@ -1,0 +1,37 @@
+# Verification suite for E-2850 — fix data races in go-dt's home directory and logger.
+# DO NOT EDIT unless you ARE E-2850. See .endless/tasks/CLAUDE.md.
+schema = 1
+task   = "E-2850"
+
+[[check]]
+name = "the home directory tests pass under the race detector"
+sh   = "cd test && GOWORK=off go test -race -count=1 ./homedir"
+
+[[check]]
+name = "the logger and Logf tests pass under the race detector"
+sh   = "cd test && GOWORK=off go test -race -count=1 -run '^(TestLogger_|TestLogf_)' -v . | grep -c '^--- PASS: '"
+equals = "3"
+
+[[check]]
+name = "the rest of the test module passes under the race detector"
+sh   = "cd test && GOWORK=off go test -race -count=1 ./..."
+
+[[check]]
+name   = "under test/, only the homedir package calls EnsureUserHomeDir"
+sh     = "git grep -l 'dt\\.EnsureUserHomeDir()$' -- test"
+equals = "test/homedir/homedir_test.go"
+
+[[check]]
+name   = "all six functions are documented as safe for concurrent use"
+sh     = "for f in EnsureUserHomeDir GetUserHomeDir SetLogger Logger EnsureLogger Logf; do GOWORK=off go doc . $f | tr -s ' \\n' ' ' | grep -c 'safe for concurrent use'; done | grep -c '^1$'"
+equals = "6"
+
+[[check]]
+name   = "no exported function signature changed"
+sh     = "git diff main...HEAD -- '*.go' ':!test' | grep -E '^[-+]func ' || true"
+equals = ""
+
+[[check]]
+name   = "no panic message changed"
+sh     = "git diff main...HEAD -- '*.go' ':!test' | grep -E '^[-+].*panic\\(' || true"
+equals = ""
