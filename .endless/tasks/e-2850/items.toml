@@ -3,35 +3,70 @@
 #   endless task update E-2850 --items-file <copy>
 
 [[item]]
-id = "P1"
+id = "P7"
 kind = "deliverable"
-statement = "Calling EnsureUserHomeDir and GetUserHomeDir from many goroutines causes no data race"
-verify = "A test in test/ that fails under go test -race before the fix and passes after it"
+statement = "Concurrent calls to EnsureUserHomeDir and GetUserHomeDir cause no data race"
+verify = "A test in test/homedir/ that fails under go test -race before the fix and passes after it"
 
 [[item]]
-id = "P2"
+id = "P8"
 kind = "deliverable"
-statement = "Calling SetLogger, Logger and EnsureLogger from many goroutines causes no data race"
-verify = "A test in test/ that fails under go test -race before the fix and passes after it"
+statement = "Concurrent calls to SetLogger, Logger and EnsureLogger cause no data race"
+verify = "A test in test/logger_test.go that fails under go test -race before the fix and passes after it"
 
 [[item]]
-id = "P3"
+id = "P9"
+kind = "deliverable"
+statement = "Concurrent calls to SetLogger and Logf cause no data race"
+verify = "A test in test/logger_test.go, calling Logf through LogOnErr, that fails under go test -race before the fix and passes after it"
+
+[[item]]
+id = "P10"
+kind = "deliverable"
+statement = "EnsureUserHomeDir looks the home directory up on every call, so a changed HOME takes effect at the next call"
+verify = "A test in test/homedir/"
+
+[[item]]
+id = "P11"
 kind = "deliverable"
 statement = "After EnsureUserHomeDir fails, GetUserHomeDir panics, even if an earlier EnsureUserHomeDir succeeded"
-verify = "Test in test/"
+verify = "A test in test/homedir/"
 
 [[item]]
-id = "P4"
+id = "P12"
 kind = "deliverable"
-statement = "EnsureUserHomeDir looks the home directory up on every call, so a changed HOME takes effect"
-verify = "Test in test/"
+statement = "After SetLogger(nil), Logger and EnsureLogger panic"
+verify = "A test in test/logger_test.go"
 
 [[item]]
-id = "P5"
+id = "P13"
+kind = "deliverable"
+statement = "The home directory tests are in their own package under test/, so EnsureUserHomeDir still never runs in the test binary of test/err_kv_test.go because of them"
+verify = "git grep EnsureUserHomeDir -- test shows no new call outside test/homedir/"
+
+[[item]]
+id = "P14"
+kind = "deliverable"
+statement = "The doc comments of EnsureUserHomeDir, GetUserHomeDir, SetLogger, Logger, EnsureLogger and Logf say each is safe for concurrent use"
+verify = "go doc for each function"
+
+[[item]]
+id = "P15"
 kind = "deliverable"
 statement = "just ensure-valid passes"
+verify = "just ensure-valid"
 
 [[item]]
-id = "P6"
+id = "P16"
 kind = "exclusion"
-statement = "Does not change go-dt's exported API or its panic messages"
+statement = "Does not change go-dt's exported function signatures or panic messages"
+
+[[item]]
+id = "P17"
+kind = "exclusion"
+statement = "Does not change Logf writing to both the set logger and the standard log package"
+
+[[item]]
+id = "P18"
+kind = "exclusion"
+statement = "Does not document the wider EnsureUserHomeDir/GetUserHomeDir contract, which E-2576 covers"
