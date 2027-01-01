@@ -228,3 +228,7 @@ While discussing whether Endless release tasks need plans (E-2844), I said E-268
 ### [2026-12-29] go-dt release notes do not name go-fsfix as a known issue
 While drafting go-dt v0.9.0's release description (E-2747), I added a Known issue section saying go-fsfix v0.2.2 does not compile with it. Mike had it removed: go-dt is a dependency of go-fsfix, not the other way around, so go-dt is independent of go-fsfix. Saying that anything calling the removed HasDotDotPrefix will fail is fine, since that is about go-dt's own API.
 - **Project**: go-dt
+
+### [2027-01-01] GetUserHomeDir's panic after a failed EnsureUserHomeDir is by design
+Discussing the EnsureUserHomeDir race in go-dt, I recommended that a failed later EnsureUserHomeDir keep the earlier good home directory, so that GetUserHomeDir would not panic. Mike said the panic is by design: an app should not be able to silently ignore the failure, and the panic tells the developer they did it wrong.
+- **Project**: go-dt
