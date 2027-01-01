@@ -236,3 +236,7 @@ Discussing the EnsureUserHomeDir race in go-dt, I recommended that a failed late
 ### [2027-01-01] A prompt from another session does not bound what to fix
 A prompt relayed from another session, about go-dt's EnsureUserHomeDir race, said to list other unguarded package variables but not fix them. I proposed leaving logger unfixed for that reason. Mike said the prompt is not authoritative, so its not asking for a fix is no reason not to make one.
 - **Project**: go-dt
+
+### [2027-01-01] Whether Javert breaks on go-dt v0.9.x is Javert's concern
+While discussing a go-dt v0.9.1 fix that Javert had asked for, I warned that go-cliutil or Javert moving from v0.8.0 would also take v0.9.0's breaking changes. Mike said that is not this session's concern: it is Javert's, and Javert will deal with a breakage if it needs to.
+- **Project**: go-dt
