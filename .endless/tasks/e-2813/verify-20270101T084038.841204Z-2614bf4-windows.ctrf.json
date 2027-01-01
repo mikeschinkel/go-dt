@@ -1,0 +1,1165 @@
+{
+  "reportFormat": "CTRF",
+  "specVersion": "0.2.0",
+  "results": {
+    "tool": {
+      "name": "endless"
+    },
+    "summary": {
+      "tests": 104,
+      "passed": 102,
+      "failed": 0,
+      "skipped": 2,
+      "pending": 0,
+      "other": 0,
+      "start": 1798792842118,
+      "stop": 1798792849356
+    },
+    "tests": [
+      {
+        "name": "TestDirPathScanner_Determinism",
+        "status": "passed",
+        "duration": 80,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "DirPathScanner walks every depth (both determinism tests)"
+        }
+      },
+      {
+        "name": "TestDirPathScanner_DeterminismWithSkips",
+        "status": "passed",
+        "duration": 70,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "DirPathScanner walks every depth (both determinism tests)"
+        }
+      },
+      {
+        "name": "TestDirPathScanner_Determinism",
+        "status": "passed",
+        "duration": 70,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestDirPathScanner_DeterminismWithSkips",
+        "status": "passed",
+        "duration": 70,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestUniqueSlice/WithStrings/EmptySlice",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestUniqueSlice/WithStrings/SingleElement",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestUniqueSlice/WithStrings/AllUnique",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestUniqueSlice/WithStrings/AllDuplicate",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestUniqueSlice/WithStrings/DuplicatesAtStart",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestUniqueSlice/WithStrings/DuplicatesAtEnd",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestUniqueSlice/WithStrings/DuplicatesInMiddle",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestUniqueSlice/WithStrings/DuplicatesNotAdjacent",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestUniqueSlice/WithStrings/MixedDuplicates",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestUniqueSlice/WithStrings/TwoElements_BothSame",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestUniqueSlice/WithStrings/TwoElements_Different",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestUniqueSlice/WithStrings",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestUniqueSlice/WithIntegers/EmptySlice",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestUniqueSlice/WithIntegers/SingleElement",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestUniqueSlice/WithIntegers/AllUnique",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestUniqueSlice/WithIntegers/AllDuplicate",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestUniqueSlice/WithIntegers/DuplicatesPreservesOrder",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestUniqueSlice/WithIntegers/NegativeNumbers",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestUniqueSlice/WithIntegers/ZeroValues",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestUniqueSlice/WithIntegers",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestUniqueSlice/WithBools/EmptySlice",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestUniqueSlice/WithBools/AllTrue",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestUniqueSlice/WithBools/AllFalse",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestUniqueSlice/WithBools/MixedBools",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestUniqueSlice/WithBools",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestUniqueSlice",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestNewSafeMap/create_empty_map_with_cap_0",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestNewSafeMap/create_map_with_cap_10",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestNewSafeMap",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestSafeMap_Delete/delete_existing_key",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestSafeMap_Delete/delete_non-existing_key",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestSafeMap_Delete/delete_from_empty_map",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestSafeMap_Delete",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestSafeMap_Get/get_existing_key",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestSafeMap_Get/get_non-existing_key",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestSafeMap_Get/get_from_empty_map",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestSafeMap_Get",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestSafeMap_Iter/iterate_over_populated_map",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestSafeMap_Iter/iterate_over_empty_map",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestSafeMap_Iter",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestSafeMap_Len/empty_map",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestSafeMap_Len/map_with_one_item",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestSafeMap_Len/map_with_multiple_items",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestSafeMap_Len",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestSafeMap_Set/set_new_key",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestSafeMap_Set/overwrite_existing_key",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestSafeMap_Set/set_multiple_keys",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestSafeMap_Set",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestSafeMap_Values/iterate_over_values_in_populated_map",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestSafeMap_Values/iterate_over_empty_map",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestSafeMap_Values",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx"
+        ],
+        "labels": {
+          "check": "dtx tests"
+        }
+      },
+      {
+        "name": "TestFuzzCorpus",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestDirPathScannerContinueOnErrTrue",
+        "status": "skipped",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestDirPathScannerContinueOnErrFalse",
+        "status": "skipped",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestDirPathScannerNoWalkError/ContinueOnErr=false",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestDirPathScannerNoWalkError/ContinueOnErr=true",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestDirPathScannerNoWalkError",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsZero/zero_int",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsZero/non-zero_int",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsZero/empty_string",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsZero/non-empty_string",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsZero/nil_pointer",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsZero/zero_struct",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsZero/nil_slice",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsZero/empty_non-nil_slice",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsZero/non-empty_slice",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsZero",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsNilable/pointer_is_nilable",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsNilable/slice_is_nilable",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsNilable/map_is_nilable",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsNilable/channel_is_nilable",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsNilable/function_is_nilable",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsNilable/nil_interface_value",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsNilable/int_is_not_nilable",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsNilable/string_is_not_nilable",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsNilable/struct_is_not_nilable",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsNilable",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsNil/nil_pointer",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsNil/non-nil_pointer",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsNil/nil_slice",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsNil/empty_slice",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsNil/nil_interface",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsNil/non-nilable_value",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsNil",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsNilableKind/Ptr",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsNilableKind/Slice",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsNilableKind/Map",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsNilableKind/Chan",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsNilableKind/Func",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsNilableKind/Interface",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsNilableKind/Int",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsNilableKind/String",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsNilableKind/Struct",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "TestIsNilableKind",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "FuzzIsZero/seed#0",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "FuzzIsZero/seed#1",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "FuzzIsZero/seed#2",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "FuzzIsZero/seed#3",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "FuzzIsZero/seed#4",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      },
+      {
+        "name": "FuzzIsZero",
+        "status": "passed",
+        "duration": 0,
+        "suite": [
+          "github.com/mikeschinkel/go-dt/dtx/test"
+        ],
+        "labels": {
+          "check": "dtx/test tests"
+        }
+      }
+    ]
+  }
+}
