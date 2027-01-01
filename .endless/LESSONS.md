@@ -248,3 +248,7 @@ After the go-dt home directory race was discussed in the E-2747 release session,
 ### [2027-01-01] Give a cd command, not esu, outside the endless project
 While releasing go-dt v0.9.1 (E-2849), the agent told Mike to run esu before gh workflow run. Mike said a bug keeps esu from working in any project other than endless, and asked for an alternate command. Until that bug is fixed, hand over a plain cd to the worktree instead.
 - **Project**: go-dt
+
+### [2027-01-01] Title a bugfix task by the bug it fixes, not by the dependency bump that fixes it
+E-2813 was a bugfix titled 'Bump dtx to go-dt v0.9.1'. Mike said the title sounded like a release task and asked for one that names what the task actually does: fix DirPathScanner failing on nested directories on Windows. The version bump was only the mechanism. Said about this one task's title.
+- **Project**: go-dt
