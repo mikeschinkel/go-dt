@@ -1,0 +1,157 @@
+{
+  "reportFormat": "CTRF",
+  "specVersion": "0.2.0",
+  "results": {
+    "tool": {
+      "name": "endless"
+    },
+    "summary": {
+      "tests": 17,
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "pending": 0,
+      "other": 0,
+      "start": 1798789345162,
+      "stop": 1798789354019
+    },
+    "tests": [
+      {
+        "name": "go.mod is tidy without go.work",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (appinfo)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (appinfo)"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (appinfo/test)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (appinfo/test)"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (dtglob)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (dtglob)"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (dtglob/test)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (dtglob/test)"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (dtx)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (dtx)"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (dtx/test)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (dtx/test)"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (examples/basic_usage)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (examples/basic_usage)"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (examples/hook_adapters)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (examples/hook_adapters)"
+        }
+      },
+      {
+        "name": "go.mod is tidy without go.work (test)",
+        "status": "passed",
+        "duration": 0,
+        "labels": {
+          "check": "go.mod is tidy without go.work (test)"
+        }
+      },
+      {
+        "name": "the home directory tests pass under the race detector",
+        "status": "passed",
+        "duration": 2194,
+        "labels": {
+          "check": "the home directory tests pass under the race detector"
+        }
+      },
+      {
+        "name": "the logger and Logf tests pass under the race detector",
+        "status": "passed",
+        "duration": 1658,
+        "labels": {
+          "check": "the logger and Logf tests pass under the race detector"
+        }
+      },
+      {
+        "name": "the rest of the test module passes under the race detector",
+        "status": "passed",
+        "duration": 4438,
+        "labels": {
+          "check": "the rest of the test module passes under the race detector"
+        }
+      },
+      {
+        "name": "under test/, only the homedir package calls EnsureUserHomeDir",
+        "status": "passed",
+        "duration": 13,
+        "labels": {
+          "check": "under test/, only the homedir package calls EnsureUserHomeDir"
+        }
+      },
+      {
+        "name": "all six functions are documented as safe for concurrent use",
+        "status": "passed",
+        "duration": 507,
+        "labels": {
+          "check": "all six functions are documented as safe for concurrent use"
+        }
+      },
+      {
+        "name": "no exported function signature changed",
+        "status": "passed",
+        "duration": 23,
+        "labels": {
+          "check": "no exported function signature changed"
+        }
+      },
+      {
+        "name": "no panic message changed",
+        "status": "passed",
+        "duration": 20,
+        "labels": {
+          "check": "no panic message changed"
+        }
+      }
+    ]
+  }
+}
