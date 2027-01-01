@@ -232,3 +232,7 @@ While drafting go-dt v0.9.0's release description (E-2747), I added a Known issu
 ### [2027-01-01] GetUserHomeDir's panic after a failed EnsureUserHomeDir is by design
 Discussing the EnsureUserHomeDir race in go-dt, I recommended that a failed later EnsureUserHomeDir keep the earlier good home directory, so that GetUserHomeDir would not panic. Mike said the panic is by design: an app should not be able to silently ignore the failure, and the panic tells the developer they did it wrong.
 - **Project**: go-dt
+
+### [2027-01-01] A prompt from another session does not bound what to fix
+A prompt relayed from another session, about go-dt's EnsureUserHomeDir race, said to list other unguarded package variables but not fix them. I proposed leaving logger unfixed for that reason. Mike said the prompt is not authoritative, so its not asking for a fix is no reason not to make one.
+- **Project**: go-dt
